@@ -9,7 +9,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { ChatManager } from '../../../shared/services/presentation/chat-manager';
-import { Message } from '../../../shared/message/message';
+import { Message } from '../../../shared/components/message/message';
 
 @Component({
     imports: [Message],

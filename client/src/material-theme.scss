@@ -1,0 +1,22 @@
+@use '@angular/material' as mat;
+
+html {
+    height: 100%;
+
+    @include mat.theme((
+        color: (
+            theme-type: dark,
+        ),
+    ));
+}
+
+body {
+    margin: 0;
+    height: 100%;
+    color-scheme: dark;
+}
+
+.mat-mdc-dialog-surface {
+    --mat-dialog-container-background-color: var(--color-surface2);
+    --mat-dialog-container-shape: 15px;
+}

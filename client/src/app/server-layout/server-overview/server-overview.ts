@@ -1,10 +1,9 @@
-import { Component, Input } from '@angular/core';
-import { Member } from '../../shared/member/member';
-import { MemberGroup } from '../server-members/member-group/member-group';
+import { Component, inject, Input } from '@angular/core';
 import { ServerDescription } from './server-description/server-description';
-import { Profile } from '../../shared/profile/profile';
-import { ChannelGroupModel } from '../../shared/data/models/channel.models';
 import { ChannelsBlock } from './channels-block/channels-block';
+import { Profile } from '../../shared/components/profile/profile';
+import { CreateChannelModal } from '../../shared/modal/create-channel-modal/create-channel-modal';
+import { MatDialog } from '@angular/material/dialog';
 
 
 
@@ -16,6 +15,5 @@ import { ChannelsBlock } from './channels-block/channels-block';
 })
 export class ServerOverview {
     @Input() serverName: string = 'Server name';
-
     username: string = 'WASSUP';
 }

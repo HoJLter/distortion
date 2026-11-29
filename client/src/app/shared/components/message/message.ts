@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { MessageModel } from '../data/models/message.models';
+import { MessageModel } from '../../data/models/message.models';
 
 @Component({
     imports: [],

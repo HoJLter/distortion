@@ -1,4 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, inject, Input } from '@angular/core';
+import { CreateChannelModal } from '../../../shared/modal/create-channel-modal/create-channel-modal';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
     imports: [],
@@ -7,5 +9,10 @@ import { Component, Input } from '@angular/core';
     templateUrl: './server-description.html',
 })
 export class ServerDescription {
-    @Input() serverName: string = "Undefined server name";
+    @Input() serverName: string = 'Undefined server name';
+
+    dialog = inject(MatDialog);
+    onSettingsClick(): void {
+        this.dialog.open(CreateChannelModal, {});
+    }
 }
