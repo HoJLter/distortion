@@ -1,8 +1,26 @@
 <div class="container">
-    <div class="settings-list">
-
+    <div class="settings-list-container">
+        <ul class="settings-list">
+            <h2>Settings</h2>
+            <li>
+                <button (click)="selectedTab.set('users')">Users</button>
+            </li>
+            <li>
+                <button (click)="selectedTab.set('channels')">Channels</button>
+            </li>
+        </ul>
     </div>
     <div class="settings-content">
-
+        @switch (selectedTab()){
+            @case('undefined') {
+                <undefined-settings></undefined-settings>
+            }
+            @case('users') {
+                <users-settings></users-settings>
+            }
+            @case ('channels'){
+                <channels-settings></channels-settings>
+            }
+        }
     </div>
 </div>

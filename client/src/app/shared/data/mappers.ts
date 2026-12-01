@@ -31,6 +31,7 @@ export function mapUser(dtoUser: GetUserResponse): UserModel {
 export function mapChannel(dtoChannel: GetChannelResponse): ChannelModel {
     let channel: ChannelModel = {
         uid: dtoChannel.channel_uid,
+        name: dtoChannel.channel_name,
         type: dtoChannel.type,
     }
     console.log('channel mapping called');

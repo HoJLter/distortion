@@ -32,7 +32,7 @@ func (c ChannelRepository) GetAll(ctx context.Context) ([]ChannelRecord, error) 
 	records := make([]ChannelRecord, 0)
 
 	rows, err := c.pool.Query(ctx,
-		`SELECT uid, channel_name, type FROM channels`,
+		`SELECT uid, name, type FROM channels`,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get all channels: %w", err)
@@ -68,7 +68,7 @@ type CreateChannelParams struct {
 
 func (c ChannelRepository) Create(ctx context.Context, channel CreateChannelParams) error {
 	_, err := c.pool.Exec(ctx,
-		`INSERT INTO channels (uid, channel_name, type)
+		`INSERT INTO channels (uid, name, type)
          VALUES ($1, $2, $3)`,
 		channel.UID,
 		channel.Name,
@@ -84,7 +84,7 @@ func (c ChannelRepository) Create(ctx context.Context, channel CreateChannelPara
 func (c ChannelRepository) Rename(ctx context.Context, uid string, name string) error {
 	tag, err := c.pool.Exec(ctx,
 		`UPDATE channels
-         SET channel_name = $1
+         SET name = $1
          WHERE uid = $2`,
 		name, uid,
 	)

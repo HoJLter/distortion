@@ -1,0 +1,17 @@
+<h2>Channels</h2>
+<h4>Create a new channel</h4>
+<button (click)="createChannelReq()">Create channel</button>
+
+<h4>Channel list</h4>
+<ul>
+
+    @for(channel of channels(); track channel.uid){
+        <li>
+            {{channel.name}}
+            <div class="controls">
+                <button (click)="renameChannelReq(channel.uid)">Rename</button>
+                <button (click)="deleteChannelReq(channel.uid)">Delete</button>
+            </div>
+        </li>
+    }
+</ul>

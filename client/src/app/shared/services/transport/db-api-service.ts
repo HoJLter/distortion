@@ -5,14 +5,20 @@ import {
     PostMessageRequest,
 } from '../../data/dto-models/message.models';
 import { Observable } from 'rxjs';
-import { CreateChannelRequest, GetChannelResponse } from '../../data/dto-models/channel.models';
+import {
+    CreateChannelRequest,
+    CreateChannelResponse,
+    GetChannelResponse,
+    RenameChannelRequest,
+} from '../../data/dto-models/channel.models';
 import {GetUserResponse} from "../../data/dto-models/user.models";
+
 
 @Service()
 export class DbApiService {
     private httpClient = inject(HttpClient);
 
-    // private serverIP: string = 'localhost:21530';
+    //private serverIP: string = 'localhost:21530';
     private serverIP: string = '';
 
     getMessages(
@@ -26,18 +32,24 @@ export class DbApiService {
         );
     }
 
-    createChannel(channelUID: string, type: string): Observable<void> {
+    createChannel(body: CreateChannelRequest): Observable<CreateChannelResponse> {
         console.log('createChannel called');
-        let body: CreateChannelRequest = {
-            channel_uid: channelUID,
-            type: type,
-        };
-        return this.httpClient.post<void>(`${this.serverIP}/api/channels`, body);
+        return this.httpClient.post<CreateChannelResponse>(`${this.serverIP}/api/channels`, JSON.stringify(body));
+    }
+
+    deleteChannel(channelUID: string): Observable<void> {
+        console.log('deleteChannel called');
+        return this.httpClient.delete<void>(`${this.serverIP}/api/channels/${channelUID}`);
     }
 
     getChannels(): Observable<GetChannelResponse[]> {
         console.log('getChannels called');
         return this.httpClient.get<GetChannelResponse[]>(`${this.serverIP}/api/channels`);
+    }
+
+    renameChannel(channelUID: string, request: RenameChannelRequest): Observable<void> {
+        console.log('renameChannel called');
+        return this.httpClient.patch<void>(`${this.serverIP}/api/channels/${channelUID}`, request);
     }
 
     getUsers(): Observable<GetUserResponse[]> {

@@ -1,5 +1,5 @@
 import { Component, inject, Input } from '@angular/core';
-import { CreateChannelModal } from '../../../shared/modal/create-channel-modal/create-channel-modal';
+import { CreateChannelModal } from '../../../shared/modal/settings-modal/channels-settings/create-channel-modal/create-channel-modal';
 import { MatDialog } from '@angular/material/dialog';
 
 @Component({

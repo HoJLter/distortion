@@ -56,6 +56,7 @@ func (h Handler) createChannel(w http.ResponseWriter, r *http.Request) {
 	var data dto.CreateChannelRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&data); err != nil {
+		slog.Error("Failed to decode JSON", "err", err)
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}
