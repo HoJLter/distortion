@@ -7,11 +7,14 @@
 
     @for(channel of channels(); track channel.uid){
         <li>
-            {{channel.name}}
-            <div class="controls">
-                <button (click)="renameChannelReq(channel.uid)">Rename</button>
-                <button (click)="deleteChannelReq(channel.uid)">Delete</button>
+            <div class="item-container">
+                {{channel.name}}
+                <div class="controls">
+                    <button (click)="renameChannelReq(channel.uid)">Rename</button>
+                    <button (click)="deleteChannelReq(channel.uid)">Delete</button>
+                </div>
             </div>
+            <div class="line"></div>
         </li>
     }
 </ul>

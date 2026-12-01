@@ -21,6 +21,16 @@ export class DbApiService {
     //private serverIP: string = 'localhost:21530';
     private serverIP: string = '';
 
+    banUser(uid: string): Observable<void>  {
+        console.log('banUser db called');
+        return this.httpClient.post<void>(`${this.serverIP}/api/users/${uid}/ban`, {});
+    }
+
+    pardonUser(uid: string): Observable<void> {
+        console.log('pardonUser db called');
+        return this.httpClient.delete<void>(`${this.serverIP}/api/users/${uid}/ban`);
+    }
+
     getMessages(
         channelUID: string,
         offset: number,
@@ -34,7 +44,10 @@ export class DbApiService {
 
     createChannel(body: CreateChannelRequest): Observable<CreateChannelResponse> {
         console.log('createChannel called');
-        return this.httpClient.post<CreateChannelResponse>(`${this.serverIP}/api/channels`, JSON.stringify(body));
+        return this.httpClient.post<CreateChannelResponse>(
+            `${this.serverIP}/api/channels`,
+            JSON.stringify(body),
+        );
     }
 
     deleteChannel(channelUID: string): Observable<void> {

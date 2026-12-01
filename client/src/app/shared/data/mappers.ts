@@ -22,6 +22,8 @@ export function mapMessage(dtoMessage: GetMessageResponse): MessageModel{
 
 export function mapUser(dtoUser: GetUserResponse): UserModel {
     let user: UserModel = {
+        isBanned: dtoUser.is_banned,
+        uid: dtoUser.user_uid,
         username: dtoUser.username
     }
     console.log('user mapping called');

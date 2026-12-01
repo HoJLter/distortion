@@ -11,6 +11,7 @@ type UserRecord struct {
 	UserUID    string
 	Username   string
 	AvatarPath *string
+	IsBanned   bool
 }
 
 type UserRepository struct {
@@ -22,23 +23,43 @@ func NewUserRepository(pool *pgxpool.Pool) *UserRepository {
 }
 
 func (u UserRepository) GetAll(ctx context.Context) ([]UserRecord, error) {
-	var records []UserRecord
-	rows, err := u.pool.Query(ctx,
-		`SELECT uid, username, avatar_path FROM users`,
-	)
-	defer rows.Close()
+	records := make([]UserRecord, 0)
+
+	rows, err := u.pool.Query(ctx, `
+        SELECT
+            u.uid,
+            u.username,
+            u.avatar_path,
+            EXISTS (
+                SELECT 1
+                FROM banned_users b
+                WHERE b.user_uid = u.uid
+            ) AS is_banned
+        FROM users u
+    `)
+
 	if err != nil {
 		return nil, fmt.Errorf("getAllUsers: sql query %w", err)
 	}
+	defer rows.Close()
 
 	for rows.Next() {
 		var record UserRecord
-		err = rows.Scan(&record.UserUID, &record.Username, &record.AvatarPath)
+
+		err = rows.Scan(
+			&record.UserUID,
+			&record.Username,
+			&record.AvatarPath,
+			&record.IsBanned,
+		)
+
 		if err != nil {
 			return nil, fmt.Errorf("getAllUsers: row parsing %w", err)
 		}
+
 		records = append(records, record)
 	}
+
 	if err = rows.Err(); err != nil {
 		return nil, fmt.Errorf("getAllUsers: after iterate %w", err)
 	}
@@ -58,13 +79,33 @@ func (u UserRepository) Create(ctx context.Context, user UserRecord) error {
 	return nil
 }
 
-func (u UserRepository) Delete(ctx context.Context, userUID string) error {
+type BanUserParams struct {
+	UserUID string
+	Reason  string
+}
+
+func (u UserRepository) Ban(ctx context.Context, user_uid string) error {
 	_, err := u.pool.Exec(ctx,
-		`DELETE FROM users WHERE uid = $1`,
+		`INSERT INTO banned_users (user_uid)
+         VALUES ($1)`,
+		user_uid,
+	)
+	
+	if err != nil {
+		return fmt.Errorf("ban user: %w", err)
+	}
+
+	return nil
+}
+
+func (u UserRepository) Pardon(ctx context.Context, userUID string) error {
+	_, err := u.pool.Exec(ctx,
+		`DELETE FROM banned_users WHERE user_uid = $1`,
 		userUID,
 	)
+
 	if err != nil {
-		return err
+		return fmt.Errorf("pardon user: %w", err)
 	}
 
 	return nil

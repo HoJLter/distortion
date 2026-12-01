@@ -1,7 +1,6 @@
 -- +goose Up
 CREATE TABLE banned_users(
-    user_uid TEXT PRIMARY KEY,
-    reason TEXT
+    user_uid TEXT PRIMARY KEY
 );
 ALTER TABLE banned_users
 ADD CONSTRAINT fk_user_uid

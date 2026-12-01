@@ -8,11 +8,26 @@ import {
     GetChannelResponse,
     RenameChannelRequest,
 } from '../data/dto-models/channel.models';
-import { mapChannel } from '../data/mappers';
+import { mapChannel, mapUser } from '../data/mappers';
+import { UserModel } from '../data/models/user.models';
 
 @Service()
 export class SettingsService {
     dbService: DbApiService = inject(DbApiService);
+
+    banUser(uid:string): Observable<void> {
+        return this.dbService.banUser(uid);
+    }
+
+    pardonUser(uid: string): Observable<void> {
+        return this.dbService.pardonUser(uid);
+    }
+
+    getUsers(): Observable<UserModel[]> {
+        return this.dbService.getUsers().pipe(
+            map((users) => users.map(mapUser)),
+        )
+    }
 
     getChannels(): Observable<ChannelModel[]> {
         return this.dbService

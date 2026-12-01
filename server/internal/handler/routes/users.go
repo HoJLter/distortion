@@ -61,6 +61,35 @@ func (h Handler) createUser(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (h Handler) banUser(w http.ResponseWriter, r *http.Request) {
+	uid := chi.URLParam(r, "uid")
+
+	if uid == "" {
+		http.Error(w, "User UID is required", http.StatusBadRequest)
+		return
+	}
+
+	if err := h.users.Ban(r.Context(), uid); err != nil {
+		slog.Error("Ban user failed", "err", err)
+		http.Error(w, "DB request failed", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h Handler) pardonUser(w http.ResponseWriter, r *http.Request) {
+	uid := chi.URLParam(r, "uid")
+
+	if err := h.users.Pardon(r.Context(), uid); err != nil {
+		slog.Error("Pardon user failed", "err", err)
+		http.Error(w, "DB request failed", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func SetupUsersRouter(r chi.Router, h *Handler) {
 	usersRouter := chi.NewRouter()
 	r.Mount("/users", usersRouter)
@@ -68,4 +97,6 @@ func SetupUsersRouter(r chi.Router, h *Handler) {
 	usersRouter.Get("/", h.getUsers)
 	usersRouter.Post("/", h.createUser)
 
+	usersRouter.Post("/{uid}/ban", h.banUser)
+	usersRouter.Delete("/{uid}/ban", h.pardonUser)
 }

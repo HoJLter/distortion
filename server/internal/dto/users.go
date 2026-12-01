@@ -6,6 +6,7 @@ type GetUserResponse struct {
 	UserUID    string  `json:"user_uid"`
 	Username   string  `json:"username"`
 	AvatarPath *string `json:"avatar_path"`
+	IsBanned   bool    `json:"is_banned"`
 }
 
 func RecordToUserResponse(record repository.UserRecord) GetUserResponse {
@@ -13,6 +14,7 @@ func RecordToUserResponse(record repository.UserRecord) GetUserResponse {
 		UserUID:    record.UserUID,
 		Username:   record.Username,
 		AvatarPath: record.AvatarPath,
+		IsBanned:   record.IsBanned,
 	}
 }
 

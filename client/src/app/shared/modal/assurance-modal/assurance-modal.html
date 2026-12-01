@@ -1,0 +1,8 @@
+<div class="container">
+    <h2>{{title}}</h2>
+    <div class="descr">
+        {{description}}
+    </div>
+    <button (click)="this.dialogRef.close(true)">Yes</button>
+    <button class="back-button" (click)="this.dialogRef.close(false)">No, go back</button>
+</div>
