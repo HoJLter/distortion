@@ -12,3 +12,6 @@ database:
   host: "database"
   url: "postgres://messenger:dev_password@localhost:21531/messenger"
   port: 2432
+
+redis:
+  port: 21532

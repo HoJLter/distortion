@@ -2,7 +2,9 @@
 CREATE TABLE users (
     uid TEXT PRIMARY KEY,
     username TEXT NOT NULL,
-    avatar_path TEXT
+    avatar_path TEXT,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL
 );
 
 -- +goose Down

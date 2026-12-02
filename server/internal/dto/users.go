@@ -21,4 +21,5 @@ func RecordToUserResponse(record repository.UserRecord) GetUserResponse {
 type CreateUserRequest struct {
 	Username   string  `json:"username"`
 	AvatarPath *string `json:"avatar_path"`
+	Password   string  `json:"password"`
 }

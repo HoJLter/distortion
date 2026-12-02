@@ -24,15 +24,23 @@ func main() {
 	slog.Debug("Logger successfully configured")
 
 	// repository startup
-	db, err := repository.SetupRepositories(cfg.Database)
+	db, err := repository.SetupDatabase(cfg.Database)
 	if err != nil {
 		return
 	}
 	defer db.Close()
 	slog.Debug("Repository setup success")
 
+	// redis startup
+	rdb, err := repository.SetupRedis(cfg.Redis)
+	if err != nil {
+		return
+	}
+	defer rdb.Close()
+	slog.Debug("Redis setup success")
+
 	// server start
-	h := routes.NewHandler(db)
+	h := routes.NewHandler(db, rdb)
 	err = handler.RunServer(cfg.Server, h)
 	if err != nil {
 		return

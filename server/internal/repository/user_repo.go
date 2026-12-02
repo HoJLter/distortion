@@ -8,11 +8,18 @@ import (
 )
 
 type UserRecord struct {
-	UserUID    string
-	Username   string
-	AvatarPath *string
-	IsBanned   bool
+	UserUID      string
+	Username     string
+	AvatarPath   *string
+	IsBanned     bool
+	PasswordHash string
+	Role         string
 }
+
+const (
+	AdminRole = "admin"
+	UserRole  = "user"
+)
 
 type UserRepository struct {
 	pool *pgxpool.Pool
@@ -30,6 +37,7 @@ func (u UserRepository) GetAll(ctx context.Context) ([]UserRecord, error) {
             u.uid,
             u.username,
             u.avatar_path,
+        	u.role,
             EXISTS (
                 SELECT 1
                 FROM banned_users b
@@ -51,6 +59,7 @@ func (u UserRepository) GetAll(ctx context.Context) ([]UserRecord, error) {
 			&record.Username,
 			&record.AvatarPath,
 			&record.IsBanned,
+			&record.Role,
 		)
 
 		if err != nil {
@@ -69,11 +78,17 @@ func (u UserRepository) GetAll(ctx context.Context) ([]UserRecord, error) {
 
 func (u UserRepository) Create(ctx context.Context, user UserRecord) error {
 	_, err := u.pool.Exec(ctx,
-		`INSERT INTO users (uid, username, avatar_path) VALUES ($1, $2, $3)`,
-		user.UserUID, user.Username, user.AvatarPath,
+		`INSERT INTO users (uid, username, avatar_path, password_hash, role)
+         VALUES ($1, $2, $3, $4)`,
+		user.UserUID,
+		user.Username,
+		user.AvatarPath,
+		user.PasswordHash,
+		user.Role,
 	)
+
 	if err != nil {
-		return err
+		return fmt.Errorf("create user: %w", err)
 	}
 
 	return nil
@@ -90,7 +105,7 @@ func (u UserRepository) Ban(ctx context.Context, user_uid string) error {
          VALUES ($1)`,
 		user_uid,
 	)
-	
+
 	if err != nil {
 		return fmt.Errorf("ban user: %w", err)
 	}

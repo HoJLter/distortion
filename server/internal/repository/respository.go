@@ -4,11 +4,13 @@ import (
 	"context"
 	"log/slog"
 	"server/internal/config"
+	"strconv"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
 )
 
-func SetupRepositories(cfg config.DatabaseConfig) (*pgxpool.Pool, error) {
+func SetupDatabase(cfg config.DatabaseConfig) (*pgxpool.Pool, error) {
 	ctx := context.Background()
 
 	db, err := pgxpool.New(ctx, cfg.Url)
@@ -23,4 +25,17 @@ func SetupRepositories(cfg config.DatabaseConfig) (*pgxpool.Pool, error) {
 	}
 
 	return db, nil
+}
+
+func SetupRedis(cfg config.RedisConfig) (*redis.Client, error) {
+	rdb := redis.NewClient(&redis.Options{
+		Addr: "localhost:" + strconv.Itoa(cfg.Port),
+	})
+
+	status := rdb.Ping(context.Background())
+	if status.Err() != nil {
+		return nil, status.Err()
+	}
+
+	return rdb, nil
 }

@@ -19,6 +19,10 @@ type DatabaseConfig struct {
 	Url  string `yaml:"url"`
 }
 
+type RedisConfig struct {
+	Port int `yaml:"port"`
+}
+
 type LoggingConfig struct {
 	Level     string     `yaml:"level"`
 	Format    string     `yaml:"format"`
@@ -34,6 +38,7 @@ type ServerConfig struct {
 type Config struct {
 	Server   ServerConfig   `yaml:"server"`
 	Database DatabaseConfig `yaml:"database"`
+	Redis    RedisConfig    `yaml:"redis"`
 	Logger   LoggingConfig  `yaml:"logger"`
 }
 

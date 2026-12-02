@@ -17,3 +17,10 @@ services:
 
   redis:
     image: redis:7
+    ports:
+      - "21532:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:

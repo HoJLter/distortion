@@ -1,0 +1,50 @@
+package repository
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"fmt"
+	"time"
+
+	"github.com/redis/go-redis/v9"
+)
+
+type RedisRepository struct {
+	rdb *redis.Client
+}
+
+func NewRedisRepository(rdb *redis.Client) *RedisRepository {
+	return &RedisRepository{rdb: rdb}
+}
+
+func (r RedisRepository) CreateSession(ctx context.Context, userUID string) error {
+	b := make([]byte, 32)
+	_, err := rand.Read(b)
+	sessionUID := hex.EncodeToString(b)
+	if err != nil {
+		return fmt.Errorf("error while generating random bytes: %w", err)
+	}
+
+	err = r.rdb.Set(ctx, "session:"+sessionUID, userUID, 30*time.Second).Err()
+	if err != nil {
+		return fmt.Errorf("error while set: %w", err)
+	}
+	return nil
+}
+
+func (r RedisRepository) GetUserUidBySession(ctx context.Context, sessionUID string) (string, error) {
+	result, err := r.rdb.Get(ctx, "session:"+sessionUID).Result()
+	if err != nil {
+		return "", fmt.Errorf("error while get: %w", err)
+	}
+	return result, nil
+}
+
+func (r RedisRepository) DeleteSession(ctx context.Context, sessionUID string) error {
+	err := r.rdb.Del(ctx, "session:"+sessionUID).Err()
+	if err != nil {
+		return fmt.Errorf("error while del: %w", err)
+	}
+	return nil
+}

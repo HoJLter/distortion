@@ -1,16 +1,15 @@
 package routes
 
 import (
-	"crypto/md5"
-	"encoding/hex"
 	"encoding/json"
-	"io"
 	"log/slog"
 	"net/http"
 	"server/internal/dto"
 	"server/internal/repository"
 
 	"github.com/go-chi/chi"
+	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
 )
 
 func (h Handler) getUsers(w http.ResponseWriter, r *http.Request) {
@@ -33,32 +32,57 @@ func (h Handler) getUsers(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h Handler) createUser(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(r.Body)
-	if err != nil {
-		slog.Error("Error while reading body", "err", err)
-		http.Error(w, "Error while reading body", http.StatusInternalServerError)
-		return
-	}
-
 	var requestData dto.CreateUserRequest
-	if err = json.Unmarshal(body, &requestData); err != nil {
+
+	if err := json.NewDecoder(r.Body).Decode(&requestData); err != nil {
 		slog.Error("Invalid format", "err", err)
 		http.Error(w, "Invalid format", http.StatusBadRequest)
 		return
 	}
 
-	usernameHash := md5.Sum([]byte(requestData.Username))
-	usernameHashString := hex.EncodeToString(usernameHash[:])
-	record := repository.UserRecord{
-		UserUID:    usernameHashString,
-		Username:   requestData.Username,
-		AvatarPath: requestData.AvatarPath,
+	if requestData.Username == "" || requestData.Password == "" {
+		http.Error(w, "Username and password are required", http.StatusBadRequest)
+		return
 	}
-	if err = h.users.Create(r.Context(), record); err != nil {
+
+	passwordHash, err := bcrypt.GenerateFromPassword(
+		[]byte(requestData.Password),
+		bcrypt.DefaultCost,
+	)
+	if err != nil {
+		slog.Error("Password hashing failed", "err", err)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	users, err := h.users.GetAll(r.Context())
+	if err != nil {
+		slog.Error("GetAll error", err)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+	var role string
+	if len(users) == 0 {
+		role = repository.AdminRole
+	} else {
+		role = repository.UserRole
+	}
+
+	record := repository.UserRecord{
+		UserUID:      uuid.NewString(),
+		Username:     requestData.Username,
+		AvatarPath:   requestData.AvatarPath,
+		PasswordHash: string(passwordHash),
+		Role:         role,
+	}
+
+	if err := h.users.Create(r.Context(), record); err != nil {
 		slog.Error("Db request error", "err", err)
 		http.Error(w, "Db request error", http.StatusInternalServerError)
 		return
 	}
+
+	w.WriteHeader(http.StatusCreated)
 }
 
 func (h Handler) banUser(w http.ResponseWriter, r *http.Request) {
