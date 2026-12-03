@@ -1,4 +1,4 @@
-package routes
+package ws
 
 import (
 	"context"
@@ -56,32 +56,32 @@ func (w *WsClient) Listen() {
 type Hub struct {
 	wsClients map[*WsClient]struct{}
 
-	subscribe   chan *WsClient
-	unsubscribe chan *WsClient
+	Subscribe   chan *WsClient
+	Unsubscribe chan *WsClient
 
-	broadcast chan dto.WSMessageDTO
+	Broadcast chan dto.WSMessageDTO
 }
 
 func NewHub() *Hub {
 	return &Hub{
 		wsClients:   make(map[*WsClient]struct{}),
-		subscribe:   make(chan *WsClient),
-		unsubscribe: make(chan *WsClient),
-		broadcast:   make(chan dto.WSMessageDTO),
+		Subscribe:   make(chan *WsClient),
+		Unsubscribe: make(chan *WsClient),
+		Broadcast:   make(chan dto.WSMessageDTO),
 	}
 }
 
 func (h *Hub) Run() {
 	for {
 		select {
-		case client := <-h.subscribe:
+		case client := <-h.Subscribe:
 			h.wsClients[client] = struct{}{}
 			go client.Listen()
-		case client := <-h.unsubscribe:
+		case client := <-h.Unsubscribe:
 			{
 				delete(h.wsClients, client)
 			}
-		case msg := <-h.broadcast:
+		case msg := <-h.Broadcast:
 			for client := range h.wsClients {
 
 				var msgPayload dto.MessageDTO

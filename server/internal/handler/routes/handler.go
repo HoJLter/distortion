@@ -2,6 +2,7 @@ package routes
 
 import (
 	"server/internal/repository"
+	"server/internal/ws"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -12,7 +13,7 @@ type Handler struct {
 	users    *repository.UserRepository
 	messages *repository.MessageRepository
 	redis    *repository.RedisRepository
-	hub      *Hub
+	hub      *ws.Hub
 }
 
 func NewHandler(pool *pgxpool.Pool, rdb *redis.Client) *Handler {
@@ -21,6 +22,6 @@ func NewHandler(pool *pgxpool.Pool, rdb *redis.Client) *Handler {
 		users:    repository.NewUserRepository(pool),
 		messages: repository.NewMessageRepository(pool),
 		redis:    repository.NewRedisRepository(rdb),
-		hub:      NewHub(),
+		hub:      ws.NewHub(),
 	}
 }

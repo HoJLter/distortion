@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"server/internal/dto"
 	"server/internal/repository"
+	"server/internal/ws"
 
 	"github.com/coder/websocket"
 	"github.com/go-chi/chi"
@@ -33,9 +34,9 @@ func (h Handler) handleWs(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	client := NewWsClient(ctx, conn, channel_uid)
-	h.hub.subscribe <- client
-	defer func() { h.hub.unsubscribe <- client }()
+	client := ws.NewWsClient(ctx, conn, channel_uid)
+	h.hub.Subscribe <- client
+	defer func() { h.hub.Unsubscribe <- client }()
 
 	for {
 		_, data, err := conn.Read(ctx)
@@ -87,7 +88,7 @@ func (h Handler) handleWs(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		h.hub.broadcast <- dto.WSMessageDTO{
+		h.hub.Broadcast <- dto.WSMessageDTO{
 			Type:    broadcastMessageType,
 			Payload: payload,
 		}
