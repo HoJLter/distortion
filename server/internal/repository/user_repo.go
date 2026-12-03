@@ -2,8 +2,10 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -74,6 +76,28 @@ func (u UserRepository) GetAll(ctx context.Context) ([]UserRecord, error) {
 	}
 
 	return records, nil
+}
+
+func (r *UserRepository) GetByUsername(ctx context.Context, username string) (*UserRecord, error) {
+	var u UserRecord
+	err := r.pool.QueryRow(ctx, `
+		SELECT uid, username, avatar_path, password_hash, role
+		FROM users
+		WHERE username = $1`, username).Scan(
+		&u.UserUID,
+		&u.Username,
+		&u.AvatarPath,
+		&u.PasswordHash,
+		&u.Role,
+	)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("get user by username: %w", err)
+	}
+
+	return &u, nil
 }
 
 func (u UserRepository) GetRole(ctx context.Context, userUID string) (string, error) {

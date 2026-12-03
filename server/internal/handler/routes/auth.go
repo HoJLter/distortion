@@ -2,29 +2,144 @@ package routes
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
+	"server/internal/dto"
 	"server/internal/repository"
 	"slices"
 
 	"github.com/go-chi/chi"
+	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
 )
 
 func (h Handler) logout(w http.ResponseWriter, r *http.Request) {
+	cookie, err := r.Cookie("session_uid")
+	if err != nil {
+		slog.Error("Error while cookie read", "err", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	if err := h.redis.DeleteSession(r.Context(), cookie.Value); err != nil {
+		slog.Error("Error while session delete", "err", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
 
+	http.SetCookie(w, &http.Cookie{
+		Name:   "session_uid",
+		Value:  "",
+		MaxAge: -1,
+	})
 }
 
 func (h Handler) register(w http.ResponseWriter, r *http.Request) {
+	var rData dto.RegisterRequest
+	if err := json.NewDecoder(r.Body).Decode(&rData); err != nil {
+		slog.Error("error while decoding request")
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
 
+	bytes, err := bcrypt.GenerateFromPassword([]byte(rData.Password), bcrypt.DefaultCost)
+	if err != nil {
+		slog.Error("error while crypto")
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	userRecord := repository.UserRecord{
+		UserUID:      uuid.NewString(),
+		Username:     rData.Username,
+		AvatarPath:   nil,
+		IsBanned:     false,
+		PasswordHash: string(bytes),
+		Role:         repository.AdminRole,
+	}
+	err = h.users.Create(r.Context(), userRecord)
+	if err != nil {
+		slog.Error("error while create user", "err", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	sessionUID, err := h.redis.CreateSession(r.Context(), rData.Username)
+	if err != nil {
+		slog.Error("error while create session", "err", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	cookie := http.Cookie{
+		Name:     "session_uid",
+		Value:    sessionUID,
+		MaxAge:   0,
+		HttpOnly: true,
+		Path:     "/",
+	}
+	http.SetCookie(w, &cookie)
 }
 
 func (h Handler) login(w http.ResponseWriter, r *http.Request) {
+	var rData dto.LoginRequest
+	if err := json.NewDecoder(r.Body).Decode(&rData); err != nil {
+		slog.Error("error while decoding request")
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
 
+	user, err := h.users.GetByUsername(r.Context(), rData.Username)
+	if err != nil {
+		slog.Error("error while db req", "err", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	if user == nil {
+		slog.Error("user not found", "err", err)
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+
+	err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(rData.Password))
+	if err != nil {
+		slog.Error("invalid password", "err", err)
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+
+	sessionUID, err := h.redis.CreateSession(r.Context(), user.UserUID)
+	if err != nil {
+		slog.Error("error while create session", "err", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	cookie := http.Cookie{
+		Name:     "session_uid",
+		Value:    sessionUID,
+		MaxAge:   0,
+		HttpOnly: true,
+		Path:     "/",
+	}
+	http.SetCookie(w, &cookie)
 }
 
 func (h Handler) me(w http.ResponseWriter, r *http.Request) {
+	userUID, ok := (r.Context().Value("user_uid")).(string)
+	if !ok {
+		slog.Error("user uid getting error")
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
 
+	_, err := w.Write([]byte(userUID))
+	if err != nil {
+		slog.Error("error while writing response")
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
 }
 
 func (h Handler) AccessMiddleware(allowedRoles ...string) func(http.Handler) http.Handler {

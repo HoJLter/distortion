@@ -18,19 +18,19 @@ func NewRedisRepository(rdb *redis.Client) *RedisRepository {
 	return &RedisRepository{rdb: rdb}
 }
 
-func (r RedisRepository) CreateSession(ctx context.Context, userUID string) error {
+func (r RedisRepository) CreateSession(ctx context.Context, userUID string) (string, error) {
 	b := make([]byte, 32)
 	_, err := rand.Read(b)
 	sessionUID := hex.EncodeToString(b)
 	if err != nil {
-		return fmt.Errorf("error while generating random bytes: %w", err)
+		return "", fmt.Errorf("error while generating random bytes: %w", err)
 	}
 
 	err = r.rdb.Set(ctx, "session:"+sessionUID, userUID, 30*time.Second).Err()
 	if err != nil {
-		return fmt.Errorf("error while set: %w", err)
+		return "", fmt.Errorf("error while set: %w", err)
 	}
-	return nil
+	return sessionUID, nil
 }
 
 func (r RedisRepository) GetUserUidBySession(ctx context.Context, sessionUID string) (string, error) {
