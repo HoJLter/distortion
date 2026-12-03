@@ -76,6 +76,15 @@ func (u UserRepository) GetAll(ctx context.Context) ([]UserRecord, error) {
 	return records, nil
 }
 
+func (u UserRepository) GetRole(ctx context.Context, userUID string) (string, error) {
+	row := u.pool.QueryRow(ctx, `SELECT u.role FROM users u WHERE u.uid == $1`, userUID)
+	var role string
+	if err := row.Scan(&role); err != nil {
+		return "", fmt.Errorf("error while getting user role: %w", err)
+	}
+	return role, nil
+}
+
 func (u UserRepository) Create(ctx context.Context, user UserRecord) error {
 	_, err := u.pool.Exec(ctx,
 		`INSERT INTO users (uid, username, avatar_path, password_hash, role)

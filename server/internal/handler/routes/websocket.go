@@ -17,7 +17,7 @@ const (
 	broadcastMessageType = "broadcastMessage"
 )
 
-func (h *Handler) handleWs(w http.ResponseWriter, r *http.Request) {
+func (h Handler) handleWs(w http.ResponseWriter, r *http.Request) {
 	channel_uid := chi.URLParam(r, "channel_uid")
 
 	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{

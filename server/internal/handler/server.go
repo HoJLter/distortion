@@ -53,11 +53,16 @@ func RunServer(cfg config.ServerConfig, h *routes.Handler) error {
 	rootRouter.Use(SlogLoggingMiddleware)
 
 	apiRouter := chi.NewRouter()
-	rootRouter.Mount("/api", apiRouter)
 
-	routes.SetupChannelsRouter(apiRouter, h)
-	routes.SetupWsRouter(apiRouter, h)
-	routes.SetupUsersRouter(apiRouter, h)
+	apiRouter.Group(func(sub chi.Router) {
+		sub.Use(h.AuthMiddleware)
+		routes.SetupChannelsRouter(sub, h)
+		routes.SetupWsRouter(sub, h)
+		routes.SetupUsersRouter(sub, h)
+	})
+	routes.SetupAuthRouter(apiRouter, h)
+
+	rootRouter.Mount("/api", apiRouter)
 
 	addressToListen := ":" + strconv.Itoa(cfg.Port)
 	slog.Debug("Address to listen is set", "address", addressToListen)
