@@ -38,6 +38,7 @@
 
 
     --green-400: #bfd89b;
+    --green-500: #99b16c;
     --green-700: #2d7356;
     --green-600: #28664c;
 
@@ -60,6 +61,7 @@
     --color-primary-hover: var(--green-600);
     --color-primary-active: var(--blue-800);
     --color-primary-soft: var(--green-400);
+    --color-on-primary-soft-hover: var(--green-500);
     --color-on-primary: var(--neutral-0);
 
     --color-error: var(--red-400);
@@ -111,4 +113,13 @@ body{
 /* Бегунок при наведении */
 ::-webkit-scrollbar-thumb:hover {
     background: var(--color-primary-active);
+}
+
+a{
+    text-decoration: none;
+    color: var(--color-primary-soft);
+}
+
+a:hover {
+    color: var(--color-on-primary-soft-hover);
 }

@@ -59,6 +59,7 @@ func RunServer(cfg config.ServerConfig, h *routes.Handler) error {
 		routes.SetupChannelsRouter(sub, h)
 		routes.SetupWsRouter(sub, h)
 		routes.SetupUsersRouter(sub, h)
+		routes.SetupSettingsRouter(sub, h)
 	})
 	routes.SetupAuthRouter(apiRouter, h)
 

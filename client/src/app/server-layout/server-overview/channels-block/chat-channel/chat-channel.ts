@@ -15,7 +15,7 @@ export class ChatChannel {
 
     selectChannel(){
         if (this.channel.type == "text"){
-            this.chatManager.selectTextChannel(this.channel.name);
+            this.chatManager.selectTextChannel(this.channel);
         }
         else {
             // this.chatManager.selectedVoiceChannelUID.set(this.channel.uid);

@@ -4,6 +4,7 @@ export interface GetUserResponse {
     username: string;
     avatar_path: string;
     is_banned: boolean;
+    role: string;
 }
 
 export interface CreateUserRequest {

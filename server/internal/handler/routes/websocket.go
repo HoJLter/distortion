@@ -71,9 +71,9 @@ func (h Handler) handleWs(w http.ResponseWriter, r *http.Request) {
 		}
 
 		messageRecord, err := h.messages.Create(ctx, repository.CreateMessageParams{
-			ChannelUID: acqPostMessage.ChannelUID,
-			UserUID:    acqPostMessage.UserUID,
-			Content:    acqPostMessage.Content,
+			ChannelName: acqPostMessage.ChannelUID,
+			UserUID:     acqPostMessage.UserUID,
+			Content:     acqPostMessage.Content,
 		})
 		if err != nil {
 			slog.Error("Database transfer failed", "err", err)

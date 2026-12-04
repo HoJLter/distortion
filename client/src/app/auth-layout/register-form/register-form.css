@@ -27,8 +27,6 @@ input {
 }
 
 button {
-    margin-top: 20px;
-
     border: none;
     border-radius: 5px;
     background-color: var(--color-primary);
@@ -37,8 +35,8 @@ button {
     font-size: 15px;
     color: var(--color-primary-soft);
 
-    width: 200px;
     height: 30px;
+    width: 200px;
 }
 
 button:hover {
@@ -48,10 +46,4 @@ button:hover {
 h1{
     text-align: center;
     color: var(--color-primary-soft);
-}
-
-.description{
-    font-size: 12px;
-    text-align: center;
-    width: 220px;
 }

@@ -1,18 +1,14 @@
-<form>
-    <h1>Join the server</h1>
-    <div class="input-container">
-        <label for="server-address">Server address</label>
-        <input type="text" id="server-address" placeholder="91.205.220.152 | awesome.com">
-    </div>
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <h1>Logging in</h1>
 
     <div class="input-container">
         <label for="username">Username</label>
-        <input type="text" id="username" placeholder="HoJLter">
+        <input type="text" id="username" placeholder="HoJLter" [formControl]="form.controls.username">
     </div>
     <div class="input-container">
         <label for="password">Password</label>
-        <input type="password" id="password" placeholder="password">
+        <input type="password" id="password" placeholder="password" [formControl]="form.controls.password">
     </div>
-    <a href="/auth/create-server">or create your own server</a>
-    <button> Join </button>
+    <a href="/auth/register">or register a new account</a>
+    <button type="submit"> Join </button>
 </form>

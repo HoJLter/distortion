@@ -1,6 +1,6 @@
-import { inject, Service } from '@angular/core';
-import { DbApiService } from './transport/db-api-service';
-import { map, Observable } from 'rxjs';
+import { inject, Service, signal } from '@angular/core';
+import { ApiService } from './transport/api-service';
+import { map, Observable, tap } from 'rxjs';
 import { ChannelModel } from '../data/models/channel.models';
 import {
     CreateChannelRequest,
@@ -13,9 +13,27 @@ import { UserModel } from '../data/models/user.models';
 
 @Service()
 export class SettingsService {
-    dbService: DbApiService = inject(DbApiService);
+    private dbService: ApiService = inject(ApiService);
+    serverName = signal<string>('Server Name');
 
-    banUser(uid:string): Observable<void> {
+    constructor() {
+        this.loadServerName().subscribe();
+    }
+
+    renameServer(name: string): Observable<void> {
+        return this.dbService.renameServer({server_name: name }).pipe(
+            tap(() => this.serverName.set(name))
+        );
+    }
+
+    loadServerName(): Observable<void> {
+        return this.dbService.getServerSettings().pipe(
+            tap((data) => this.serverName.set(data.server_name)),
+            map(() => undefined),
+        );
+    }
+
+    banUser(uid: string): Observable<void> {
         return this.dbService.banUser(uid);
     }
 
@@ -24,9 +42,7 @@ export class SettingsService {
     }
 
     getUsers(): Observable<UserModel[]> {
-        return this.dbService.getUsers().pipe(
-            map((users) => users.map(mapUser)),
-        )
+        return this.dbService.getUsers().pipe(map((users) => users.map(mapUser)));
     }
 
     getChannels(): Observable<ChannelModel[]> {

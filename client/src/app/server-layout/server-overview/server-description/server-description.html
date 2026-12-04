@@ -1,6 +1,8 @@
 <div class="container">
-    <button>
-        <span class="settings-icon" aria-hidden="true" (click)="onSettingsClick()"></span>
-    </button>
+    @if(isSettingsVisible()){
+        <button>
+            <span class="settings-icon" aria-hidden="true" (click)="onSettingsClick()"></span>
+        </button>
+    }
     {{serverName}}
 </div>

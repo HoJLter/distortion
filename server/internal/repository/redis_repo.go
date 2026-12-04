@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -26,10 +27,11 @@ func (r RedisRepository) CreateSession(ctx context.Context, userUID string) (str
 		return "", fmt.Errorf("error while generating random bytes: %w", err)
 	}
 
-	err = r.rdb.Set(ctx, "session:"+sessionUID, userUID, 30*time.Second).Err()
+	err = r.rdb.Set(ctx, "session:"+sessionUID, userUID, 30*time.Minute).Err()
 	if err != nil {
 		return "", fmt.Errorf("error while set: %w", err)
 	}
+	slog.Debug("new session has been created", "userUID", userUID, "sessionUID", sessionUID)
 	return sessionUID, nil
 }
 
@@ -46,5 +48,6 @@ func (r RedisRepository) DeleteSession(ctx context.Context, sessionUID string) e
 	if err != nil {
 		return fmt.Errorf("error while del: %w", err)
 	}
+	slog.Debug("session has been deleted", "session_uid", sessionUID)
 	return nil
 }

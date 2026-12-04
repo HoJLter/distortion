@@ -43,6 +43,8 @@ func (h Handler) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	slog.Debug("registering new user", "username", rData.Username)
+
 	bytes, err := bcrypt.GenerateFromPassword([]byte(rData.Password), bcrypt.DefaultCost)
 	if err != nil {
 		slog.Error("error while crypto")
@@ -50,13 +52,29 @@ func (h Handler) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	userUID := uuid.NewString()
+
+	usersCount, err := h.users.GetUserCount(r.Context())
+	if err != nil {
+		slog.Error("error while getting user count")
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	var role string
+	if usersCount == 0 {
+		role = repository.AdminRole
+	} else {
+		role = repository.UserRole
+	}
+
 	userRecord := repository.UserRecord{
-		UserUID:      uuid.NewString(),
+		UserUID:      userUID,
 		Username:     rData.Username,
 		AvatarPath:   nil,
 		IsBanned:     false,
 		PasswordHash: string(bytes),
-		Role:         repository.AdminRole,
+		Role:         role,
 	}
 	err = h.users.Create(r.Context(), userRecord)
 	if err != nil {
@@ -65,7 +83,7 @@ func (h Handler) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	sessionUID, err := h.redis.CreateSession(r.Context(), rData.Username)
+	sessionUID, err := h.redis.CreateSession(r.Context(), userUID)
 	if err != nil {
 		slog.Error("error while create session", "err", err)
 		w.WriteHeader(http.StatusInternalServerError)
@@ -89,6 +107,7 @@ func (h Handler) login(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
+	slog.Debug("log in for user", "username", rData.Username)
 
 	user, err := h.users.GetByUsername(r.Context(), rData.Username)
 	if err != nil {
@@ -99,6 +118,11 @@ func (h Handler) login(w http.ResponseWriter, r *http.Request) {
 	if user == nil {
 		slog.Error("user not found", "err", err)
 		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	if user.IsBanned {
+		slog.Error("banned user was tried to log in", "username", rData.Username)
+		w.WriteHeader(http.StatusForbidden)
 		return
 	}
 
@@ -134,9 +158,22 @@ func (h Handler) me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err := w.Write([]byte(userUID))
+	user, err := h.users.GetByUID(r.Context(), userUID)
 	if err != nil {
-		slog.Error("error while writing response")
+		slog.Error("user role getting error")
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	response := dto.GetUserResponse{
+		UserUID:    user.UserUID,
+		Username:   user.Username,
+		AvatarPath: user.AvatarPath,
+		IsBanned:   user.IsBanned,
+		Role:       user.Role,
+	}
+	if err = json.NewEncoder(w).Encode(response); err != nil {
+		slog.Error("response writing error")
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -184,7 +221,7 @@ func (h Handler) AuthMiddleware(next http.Handler) http.Handler {
 
 		userUID, err := h.redis.GetUserUidBySession(r.Context(), cookie.Value)
 		if err != nil {
-			slog.Error("error while getting user session", "err", err)
+			slog.Error("error while getting userUID by session", "err", err)
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}

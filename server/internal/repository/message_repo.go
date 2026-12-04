@@ -15,9 +15,9 @@ func NewMessageRepository(pool *pgxpool.Pool) *MessageRepository {
 }
 
 type CreateMessageParams struct {
-	ChannelUID string
-	UserUID    string
-	Content    string
+	ChannelName string
+	UserUID     string
+	Content     string
 }
 
 func (m MessageRepository) Create(ctx context.Context, params CreateMessageParams) (MessageRecord, error) {
@@ -37,7 +37,7 @@ SELECT
     inserted.content
 FROM inserted
 JOIN users ON users.uid = inserted.user_uid;`,
-		params.ChannelUID, params.UserUID, params.Content,
+		params.ChannelName, params.UserUID, params.Content,
 	).Scan(
 		&record.MessageID,
 		&record.ChannelUID,

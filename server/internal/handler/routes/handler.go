@@ -12,6 +12,7 @@ type Handler struct {
 	channels *repository.ChannelRepository
 	users    *repository.UserRepository
 	messages *repository.MessageRepository
+	settings *repository.SettingsRepository
 	redis    *repository.RedisRepository
 	hub      *ws.Hub
 }
@@ -21,6 +22,7 @@ func NewHandler(pool *pgxpool.Pool, rdb *redis.Client) *Handler {
 		channels: repository.NewChannelRepository(pool),
 		users:    repository.NewUserRepository(pool),
 		messages: repository.NewMessageRepository(pool),
+		settings: repository.NewSettingsRepository(pool),
 		redis:    repository.NewRedisRepository(rdb),
 		hub:      ws.NewHub(),
 	}

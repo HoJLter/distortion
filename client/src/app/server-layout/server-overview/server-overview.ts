@@ -4,6 +4,7 @@ import { ChannelsBlock } from './channels-block/channels-block';
 import { Profile } from '../../shared/components/profile/profile';
 import { CreateChannelModal } from '../../shared/modal/settings-modal/channels-settings/create-channel-modal/create-channel-modal';
 import { MatDialog } from '@angular/material/dialog';
+import { SettingsService } from '../../shared/services/settings-service';
 
 
 
@@ -14,6 +15,5 @@ import { MatDialog } from '@angular/material/dialog';
     templateUrl: './server-overview.html',
 })
 export class ServerOverview {
-    @Input() serverName: string = 'Server name';
-    username: string = 'WASSUP';
+    serverSettingsService = inject(SettingsService);
 }

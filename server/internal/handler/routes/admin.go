@@ -21,6 +21,12 @@ func (h Handler) banUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if err := h.redis.DeleteSession(r.Context(), uid); err != nil {
+		slog.Error("Session delete failed", "err", err)
+		http.Error(w, "redis request failed", http.StatusInternalServerError)
+		return
+	}
+
 	w.WriteHeader(http.StatusNoContent)
 }
 

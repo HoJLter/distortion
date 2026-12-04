@@ -1,14 +1,12 @@
 <div class="container">
     <div class="top-panels">
         <server-description
-            [serverName]="serverName"
+            [serverName]="serverSettingsService.serverName()"
         />
         <channels-block/>
     </div>
 
 
-    <profile
-        [username]="username"
-    />
+    <profile/>
 </div>
 

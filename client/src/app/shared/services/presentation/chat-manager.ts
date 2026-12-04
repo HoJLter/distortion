@@ -1,13 +1,14 @@
-import { effect, inject, Service, signal } from '@angular/core';
+import { computed, effect, inject, Service, signal } from '@angular/core';
 import { MessageModel } from '../../data/models/message.models';
-import { DbApiService } from '../transport/db-api-service';
+import { ApiService } from '../transport/api-service';
 import { GetMessageResponse, PostMessageRequest } from '../../data/dto-models/message.models';
 import { mapChannel, mapMessage } from '../../data/mappers';
 import { filter, finalize, map, Observable, tap } from 'rxjs';
-import { UserService } from './user-service';
+import { MembersService } from './members-service';
 import { WebsocketService, WSMessageType } from '../transport/websocket-service';
 import { HttpClient } from '@angular/common/http';
 import { ChannelModel } from '../../data/models/channel.models';
+import { AuthService } from '../auth/auth-service';
 
 
 @Service()
@@ -15,12 +16,12 @@ export class ChatManager {
     messages = signal<MessageModel[]>([]);
     isLoading = signal<boolean>(false);
 
-    selectedTextChannel = signal<string>("choose the channel")
+    selectedChannel = signal<ChannelModel | undefined>(undefined);
     channels = signal<ChannelModel[]>([]);
 
-    userService: UserService = inject(UserService);
+    authService: AuthService = inject(AuthService);
     websocketService = inject(WebsocketService);
-    dbApi: DbApiService = inject(DbApiService);
+    dbApi: ApiService = inject(ApiService);
 
     updateChannels() {
         console.log("update channels called");
@@ -33,12 +34,12 @@ export class ChatManager {
         }))
     }
 
-    selectTextChannel(channelUID: string){
-        this.selectedTextChannel.set(channelUID);
+    selectTextChannel(channel: ChannelModel) {
         this.messages.set([]);
-        this.loadMessages(this.selectedTextChannel(), 0, 50);
+        this.selectedChannel.set(channel);
+        this.loadMessages(channel.uid, 0, 50);
 
-        this.websocketService.changeChannel(channelUID)
+        this.websocketService.changeChannel(channel.uid)
 
         this.websocketService
             .observe()
@@ -74,10 +75,18 @@ export class ChatManager {
     }
 
     // необходимо вебсокетом ловить и это получение сообщения
-    sendMessage(channelUID: string, message: string): void {
+    sendMessage(message: string): void {
+        let currentUser = this.authService.currentUser()
+        let userUid = currentUser?.uid ? currentUser.uid : 'undefined';
+
+        const channel = this.selectedChannel()
+        if (!channel) {
+            return
+        }
+
         let dtoMessage: PostMessageRequest = {
-            channel_uid: channelUID,
-            user_uid: this.userService.getUID(),
+            channel_uid: channel.uid,
+            user_uid: userUid,
             content: message,
         };
         console.log(dtoMessage);

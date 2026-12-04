@@ -1,4 +1,5 @@
-import { Component, Input } from '@angular/core';
+import { Component, computed, inject, Input, signal } from '@angular/core';
+import { ChatManager } from '../../../shared/services/presentation/chat-manager';
 
 @Component({
     imports: [],
@@ -7,5 +8,14 @@ import { Component, Input } from '@angular/core';
     templateUrl: './chat-header.html',
 })
 export class ChatHeader {
-    @Input() header: string = "Undefined header";
+    chatManager = inject(ChatManager);
+    header = computed((): string => {
+        const channel = this.chatManager.selectedChannel()
+
+        if (!channel) {
+            return "undefined"
+        }
+
+        return channel.name;
+    })
 }

@@ -1,7 +1,7 @@
-import { Component, EventEmitter, inject, Output } from '@angular/core';
+import { Component, computed, EventEmitter, inject, Output } from '@angular/core';
 import { ChatManager } from '../../../shared/services/presentation/chat-manager';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { UserService } from '../../../shared/services/presentation/user-service';
+import { MembersService } from '../../../shared/services/presentation/members-service';
 import {PostMessageRequest} from '../../../shared/data/dto-models/message.models';
 
 @Component({
@@ -13,15 +13,16 @@ import {PostMessageRequest} from '../../../shared/data/dto-models/message.models
 export class ChatInput {
     chatManager: ChatManager = inject(ChatManager);
     chatInput: FormControl = new FormControl();
+    selectedChannel = computed((): string => {
+        const channel = this.chatManager.selectedChannel();
+        if (!channel) {
+            return "choose-the-channel";
+        }
+        return channel.name;
+    })
 
     sendMessage() {
-        let channelUID = this.chatManager.selectedTextChannel();
-        if (channelUID == '') {
-            alert('Choose the channel to send the message!');
-            return;
-        }
-
-        this.chatManager.sendMessage(channelUID, this.chatInput.value);
+        this.chatManager.sendMessage(this.chatInput.value);
         this.chatInput.reset();
     }
 }

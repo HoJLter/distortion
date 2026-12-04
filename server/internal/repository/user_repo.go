@@ -60,8 +60,8 @@ func (u UserRepository) GetAll(ctx context.Context) ([]UserRecord, error) {
 			&record.UserUID,
 			&record.Username,
 			&record.AvatarPath,
-			&record.IsBanned,
 			&record.Role,
+			&record.IsBanned,
 		)
 
 		if err != nil {
@@ -79,16 +79,28 @@ func (u UserRepository) GetAll(ctx context.Context) ([]UserRecord, error) {
 }
 
 func (r *UserRepository) GetByUsername(ctx context.Context, username string) (*UserRecord, error) {
-	var u UserRecord
+	var user UserRecord
 	err := r.pool.QueryRow(ctx, `
-		SELECT uid, username, avatar_path, password_hash, role
-		FROM users
-		WHERE username = $1`, username).Scan(
-		&u.UserUID,
-		&u.Username,
-		&u.AvatarPath,
-		&u.PasswordHash,
-		&u.Role,
+    SELECT
+        u.uid,
+        u.username,
+        u.avatar_path,
+        u.password_hash,
+        u.role,
+        EXISTS (
+            SELECT 1
+            FROM banned_users b
+            WHERE b.user_uid = u.uid
+        ) AS is_banned
+    FROM users u
+    WHERE u.username = $1
+`, username).Scan(
+		&user.UserUID,
+		&user.Username,
+		&user.AvatarPath,
+		&user.PasswordHash,
+		&user.Role,
+		&user.IsBanned,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -97,22 +109,58 @@ func (r *UserRepository) GetByUsername(ctx context.Context, username string) (*U
 		return nil, fmt.Errorf("get user by username: %w", err)
 	}
 
-	return &u, nil
+	return &user, nil
 }
 
 func (u UserRepository) GetRole(ctx context.Context, userUID string) (string, error) {
-	row := u.pool.QueryRow(ctx, `SELECT u.role FROM users u WHERE u.uid == $1`, userUID)
+	row := u.pool.QueryRow(ctx, `SELECT u.role FROM users u WHERE u.uid = $1`, userUID)
 	var role string
 	if err := row.Scan(&role); err != nil {
-		return "", fmt.Errorf("error while getting user role: %w", err)
+		return "", fmt.Errorf("error while getting user role for user uid == %s: %w", userUID, err)
 	}
 	return role, nil
+}
+
+func (u UserRepository) GetUserCount(ctx context.Context) (int, error) {
+	row := u.pool.QueryRow(ctx, `SELECT COUNT(*) AS users_count FROM users;`)
+	var count int
+	if err := row.Scan(&count); err != nil {
+		return -1, fmt.Errorf("error while getting users count: %w", err)
+	}
+	return count, nil
+}
+
+func (u UserRepository) GetByUID(ctx context.Context, userUID string) (*UserRecord, error) {
+	row := u.pool.QueryRow(ctx, `
+		        SELECT
+            u.uid,
+            u.username,
+            u.avatar_path,
+        	u.role,
+            EXISTS (
+                SELECT 1
+                FROM banned_users b
+                WHERE b.user_uid = u.uid
+            ) AS is_banned
+        FROM users u WHERE u.uid = $1`, userUID)
+	var record UserRecord
+	err := row.Scan(
+		&record.UserUID,
+		&record.Username,
+		&record.AvatarPath,
+		&record.Role,
+		&record.IsBanned,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("error while getting user role for user uid == %s: %w", userUID, err)
+	}
+	return &record, nil
 }
 
 func (u UserRepository) Create(ctx context.Context, user UserRecord) error {
 	_, err := u.pool.Exec(ctx,
 		`INSERT INTO users (uid, username, avatar_path, password_hash, role)
-         VALUES ($1, $2, $3, $4)`,
+         VALUES ($1, $2, $3, $4, $5)`,
 		user.UserUID,
 		user.Username,
 		user.AvatarPath,
