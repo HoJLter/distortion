@@ -1,13 +1,7 @@
 <div class="container">
     <input type="text"
-           placeholder="Type into #{{
-           chatManager.selectedTextChannel() == '' ?
-            'choose the channel' :
-            chatManager.selectedTextChannel}}"
+           placeholder="{{'Type into the #' + selectedChannel()}}"
            [formControl]="chatInput"
            (keydown.enter)="sendMessage()"
     >
-<!--    <button class="pin-button">-->
-
-<!--    </button>-->
 </div>

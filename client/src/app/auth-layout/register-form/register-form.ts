@@ -1,0 +1,41 @@
+import { Component, inject } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RegisterRequest } from '../../shared/data/dto-models/auth.models';
+import { AuthService } from '../../shared/services/auth/auth-service';
+import { authGuard } from '../../shared/services/auth/auth.guard';
+import { Router } from '@angular/router';
+
+@Component({
+    imports: [ReactiveFormsModule],
+    selector: 'register-form',
+    styleUrl: './register-form.css',
+    templateUrl: './register-form.html',
+})
+export class RegisterForm {
+    authService: AuthService = inject(AuthService);
+    router = inject(Router);
+
+    form = new FormGroup({
+        username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    });
+
+    onSubmit() {
+        const raw = this.form.getRawValue();
+        const data: RegisterRequest = {
+            username: raw.username,
+            password: raw.password,
+        };
+
+        this.authService.register(data).subscribe({
+            next: (res) => {
+                if (res) {
+                    this.router.navigate(['/server'])
+                }
+                else {
+                    alert("error while registering user");
+                }
+            },
+        })
+    }
+}

@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 	"server/internal/config"
+	"server/internal/handler/routes"
 	"strconv"
 
 	"github.com/go-chi/chi"
@@ -47,15 +48,22 @@ func SlogLoggingMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-func RunServer(cfg config.ServerConfig, h *Handler) error {
+func RunServer(cfg config.ServerConfig, h *routes.Handler) error {
 	rootRouter := chi.NewRouter()
 	rootRouter.Use(SlogLoggingMiddleware)
 
 	apiRouter := chi.NewRouter()
-	rootRouter.Mount("/api", apiRouter)
 
-	setupChannelsRouter(apiRouter, h)
-	setupWsRouter(apiRouter, h)
+	apiRouter.Group(func(sub chi.Router) {
+		sub.Use(h.AuthMiddleware)
+		routes.SetupChannelsRouter(sub, h)
+		routes.SetupWsRouter(sub, h)
+		routes.SetupUsersRouter(sub, h)
+		routes.SetupSettingsRouter(sub, h)
+	})
+	routes.SetupAuthRouter(apiRouter, h)
+
+	rootRouter.Mount("/api", apiRouter)
 
 	addressToListen := ":" + strconv.Itoa(cfg.Port)
 	slog.Debug("Address to listen is set", "address", addressToListen)

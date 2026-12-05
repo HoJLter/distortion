@@ -7,13 +7,21 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type ChannelRecord struct {
-	UID  string
-	Type string
-}
-
 type ChannelRepository struct {
 	pool *pgxpool.Pool
+}
+
+type ChannelType string
+
+const (
+	TextChannelType  ChannelType = "text"
+	VoiceChannelType ChannelType = "voice"
+)
+
+type ChannelRecord struct {
+	UID  string
+	Name string
+	Type ChannelType
 }
 
 func NewChannelRepository(pool *pgxpool.Pool) *ChannelRepository {
@@ -21,37 +29,71 @@ func NewChannelRepository(pool *pgxpool.Pool) *ChannelRepository {
 }
 
 func (c ChannelRepository) GetAll(ctx context.Context) ([]ChannelRecord, error) {
-	var records []ChannelRecord
+	records := make([]ChannelRecord, 0)
+
 	rows, err := c.pool.Query(ctx,
-		`SELECT * FROM channels`,
+		`SELECT uid, name, type FROM channels`,
 	)
 	if err != nil {
-		return nil, fmt.Errorf("get all channels: sql query %w", err)
+		return nil, fmt.Errorf("get all channels: %w", err)
 	}
 	defer rows.Close()
 
 	for rows.Next() {
 		var record ChannelRecord
-		if err := rows.Scan(&record.Type, &record.UID); err != nil {
-			return nil, fmt.Errorf("get all channels: row parsing %w ", err)
+
+		if err := rows.Scan(
+			&record.UID,
+			&record.Name,
+			&record.Type,
+		); err != nil {
+			return nil, fmt.Errorf("scan channel: %w", err)
 		}
+
 		records = append(records, record)
 	}
-	err = rows.Err()
-	if err != nil {
-		return nil, fmt.Errorf("get all channels: after iterate rows %w")
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate channels: %w", err)
 	}
 
 	return records, nil
 }
 
-func (c ChannelRepository) Create(ctx context.Context, channel ChannelRecord) error {
+type CreateChannelParams struct {
+	UID  string
+	Name string
+	Type ChannelType
+}
+
+func (c ChannelRepository) Create(ctx context.Context, channel CreateChannelParams) error {
 	_, err := c.pool.Exec(ctx,
-		`INSERT INTO channels (uid, type) VALUES ($1, $2)`,
-		channel.UID, channel.Type,
+		`INSERT INTO channels (uid, name, type)
+         VALUES ($1, $2, $3)`,
+		channel.UID,
+		channel.Name,
+		channel.Type,
 	)
 	if err != nil {
-		return err
+		return fmt.Errorf("create channel: %w", err)
+	}
+
+	return nil
+}
+
+func (c ChannelRepository) Rename(ctx context.Context, uid string, name string) error {
+	tag, err := c.pool.Exec(ctx,
+		`UPDATE channels
+         SET name = $1
+         WHERE uid = $2`,
+		name, uid,
+	)
+	if err != nil {
+		return fmt.Errorf("rename channel: %w", err)
+	}
+
+	if tag.RowsAffected() == 0 {
+		return fmt.Errorf("channel not found: %s", uid)
 	}
 
 	return nil
@@ -63,7 +105,7 @@ func (c ChannelRepository) Delete(ctx context.Context, channelUID string) error 
 		channelUID,
 	)
 	if err != nil {
-		return err
+		return fmt.Errorf("delete channel: %w", err)
 	}
 
 	return nil

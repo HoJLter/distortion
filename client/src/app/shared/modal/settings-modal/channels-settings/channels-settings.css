@@ -1,0 +1,45 @@
+button{
+    border: none;
+    font-family: prosto-one;
+    font-size: 15px;
+    padding: 5px 5px;
+    border-radius: 5px;
+}
+
+h4{
+    margin-bottom: 5px;
+}
+
+li{
+    display:flex;
+    flex-direction: column;
+    gap:5px;
+    padding: 5px 5px 0 5px;
+    border-radius: 5px;
+}
+.controls {
+    display: flex;
+    flex-direction: row;
+
+    gap: 20px;
+}
+
+.line{
+    background-color: var(--color-surface1);
+    height: 2px;
+    width: 100%;
+}
+.item-container{
+    display: flex;
+    flex-direction: row;
+
+    justify-content: space-between;
+}
+ul{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+li:hover{
+    background-color: var(--color-surface1);
+}

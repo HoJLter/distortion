@@ -6,7 +6,7 @@ import { MembersSidebar } from './server-members/members-sidebar';
 import {ServerNavItemModel} from '../shared/data/models/server.models';
 
 @Component({
-    imports: [ServersSidebar, ServerChat, ServerOverview, MembersSidebar],
+    imports: [ServerChat, ServerOverview, MembersSidebar],
     selector: 'app-server-layout',
     styleUrl: './server-layout.css',
     templateUrl: './server-layout.html',

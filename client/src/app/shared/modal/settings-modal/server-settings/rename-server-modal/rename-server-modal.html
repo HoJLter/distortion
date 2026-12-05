@@ -1,0 +1,11 @@
+<div class="container">
+    <h2>Rename channel</h2>
+    <form (ngSubmit)="onSubmit()" [formGroup]="form">
+        <label for="server-name">Server name</label>
+        <input type="text" id="server-name" placeholder="new server name" formControlName="server_name">
+
+        <button type="submit">Rename</button>
+        <button class="exit" (click)="this.dialogRef.close(false)">Exit</button>
+
+    </form>
+</div>

@@ -1,0 +1,14 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <h1>Logging in</h1>
+
+    <div class="input-container">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="HoJLter" [formControl]="form.controls.username">
+    </div>
+    <div class="input-container">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="password" [formControl]="form.controls.password">
+    </div>
+    <a href="/auth/register">or register a new account</a>
+    <button type="submit"> Join </button>
+</form>

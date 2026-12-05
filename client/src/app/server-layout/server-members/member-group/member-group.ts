@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { Member } from '../../../shared/member/member';
+import { Member } from '../../../shared/components/member/member';
 import { UserGroupModel } from '../../../shared/data/models/user.models';
 
 @Component({

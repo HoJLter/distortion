@@ -1,0 +1,42 @@
+
+.container{
+    display: flex;
+    flex-direction: column;
+    width: 250px;
+
+    background: var(--color-surface2);
+    padding: 30px;
+    border-radius: 15px;
+
+    gap: 20px;
+}
+
+h2{
+    margin: 0 0 0 0;
+}
+
+form{
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+}
+
+button{
+    font-family: prosto-one;
+    background: var(--color-primary);
+    border: none;
+    border-radius: 5px;
+    color: var(--color-text);
+}
+
+button:hover{
+    background: var(--color-primary-hover);
+}
+
+.exit{
+    background-color: var(--color-error);
+}
+.exit:hover{
+    background-color: var(--color-error-hover);
+}

@@ -1,17 +1,12 @@
 <div class="container">
     <div class="top-panels">
         <server-description
-            [serverName]="serverName"
+            [serverName]="serverSettingsService.serverName()"
         />
-        @for (channelGroup of channelGroups; track $index){
-            <channel-group
-                [channelGroup]="channelGroup"
-            />
-        }
+        <channels-block/>
     </div>
 
-    <profile
-        [username]="username"
-    />
+
+    <profile/>
 </div>
 

@@ -6,13 +6,13 @@ export interface MessageAuthorDTO {
     avatar_path: string;
 }
 
-export interface GetMessageDTO {
+export interface GetMessageResponse {
     message_id: number;
     author: MessageAuthorDTO;
     content: string;
 }
 
-export interface PostMessageDTO {
+export interface PostMessageRequest {
     channel_uid: string;
     user_uid: string;
     content: string;
@@ -22,3 +22,7 @@ export interface WSMessage {
     type: string;
     payload: Object;
 }
+
+
+
+

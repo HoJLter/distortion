@@ -1,0 +1,19 @@
+<h2>Channels</h2>
+
+<h4>Users list</h4>
+<ul>
+    @for(user of users(); track user.uid){
+        <li>
+            <div class="item-container">
+                <div class="username-container" [style.color]="user.isBanned? 'var(--color-error)' : 'var(--color-text)'">
+                    {{user.username}}
+                </div>
+                <div class="controls">
+                    <button (click)="banUserReq(user.uid)">Ban</button>
+                    <button (click)="pardonUserReq(user.uid)">Pardon</button>
+                </div>
+            </div>
+            <div class="line"></div>
+        </li>
+    }
+</ul>

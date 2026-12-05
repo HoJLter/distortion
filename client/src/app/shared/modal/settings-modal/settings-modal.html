@@ -1,0 +1,39 @@
+<div class="container">
+    <div class="settings-list-container">
+        <ul class="settings-list">
+            <h2>Settings</h2>
+            <li>
+                <button (click)="selectedTab.set('users')">Users</button>
+            </li>
+            <li>
+                <button (click)="selectedTab.set('channels')">Channels</button>
+            </li>
+            <li>
+                <button (click)="selectedTab.set('server')">Server</button>
+            </li>
+        </ul>
+
+        <ul class="settings-list">
+            <li>
+                <button (click)=dialog.close()>Close</button>
+            </li>
+        </ul>
+
+    </div>
+    <div class="settings-content">
+        @switch (selectedTab()){
+            @case('undefined') {
+                <undefined-settings></undefined-settings>
+            }
+            @case('users') {
+                <users-settings></users-settings>
+            }
+            @case ('channels'){
+                <channels-settings></channels-settings>
+            }
+            @case ('server'){
+                <server-settings></server-settings>
+            }
+        }
+    </div>
+</div>

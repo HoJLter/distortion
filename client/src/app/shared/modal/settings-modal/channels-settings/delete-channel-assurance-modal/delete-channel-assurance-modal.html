@@ -1,0 +1,8 @@
+<div class="container">
+    <h2>Delete channel</h2>
+    <form (ngSubmit)="onSubmit()">
+        <label>Are you sure?</label>
+        <button class="confirm" type="submit">Yes</button>
+        <button (click)="this.dialogRef.close(false)">No, go back</button>
+    </form>
+</div>

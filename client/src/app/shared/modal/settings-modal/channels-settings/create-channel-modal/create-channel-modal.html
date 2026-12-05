@@ -1,0 +1,10 @@
+<div class="container">
+    <h2>Create channel</h2>
+    <form (ngSubmit)="onSubmit()" [formGroup]="form">
+        <label for="channel-name">Channel name</label>
+        <input type="text" id="channel-name" placeholder="channel name" formControlName="channel_name">
+
+        <button type="submit">Create</button>
+        <button class="exit" (click)="this.dialogRef.close(false)">Exit</button>
+    </form>
+</div>
