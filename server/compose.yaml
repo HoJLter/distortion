@@ -1,19 +1,43 @@
 services:
-#  server:
-#    build: .
-#    ports:
-#      - "21530:21530"
-#    volumes:
-#      - "./config.yaml:/app/config.yaml:ro"
+  backend:
+    build:
+      dockerfile: Dockerfile
+    networks:
+      internal:
 
-  database:
+  postgres:
     image: postgres
-    ports:
-      - "21531:5432"
     environment:
       POSTGRES_USER: messenger
       POSTGRES_PASSWORD: dev_password
       POSTGRES_DB: messenger
+    networks:
+      internal:
 
   redis:
     image: redis:7
+    networks:
+      internal:
+
+  grafana:
+    image: grafana/grafana:latest
+    networks:
+      internal:
+
+  caddy:
+    image: caddy
+    networks:
+      public:
+      internal:
+
+networks:
+  public:
+    driver: bridge
+
+  internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  redis-volume:
+  postgres-volume:
