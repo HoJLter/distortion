@@ -46,12 +46,7 @@ type Config struct {
 func LoadConfig() Config {
 	var config Config
 
-	err := cleanenv.ReadConfig("config.yaml", &config)
-	if err != nil {
-		log.Fatalln("Error while loading app configuration:", err)
-	}
-
-	err = cleanenv.ReadEnv(&config)
+	err := cleanenv.ReadEnv(&config)
 	if err != nil {
 		log.Fatalln("Error while loading environment variables:", err)
 	}

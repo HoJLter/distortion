@@ -1,0 +1,62 @@
+services:
+  frontend:
+    build:
+      dockerfile: frontend/Dockerfile
+
+  backend:
+    build:
+      dockerfile: backend/Dockerfile
+    env_file:
+      - .env
+    networks:
+      internal:
+
+  postgres:
+    image: postgres
+    environment:
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME}
+    networks:
+      internal:
+
+  redis:
+    image: redis:7
+    networks:
+      internal:
+
+  grafana:
+    image: grafana/grafana:latest
+    networks:
+      internal:
+
+  prometheus:
+    image: prom/prometeus:latest
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-volume:/prometheus
+
+  caddy:
+    image: caddy
+    env_file:
+      - .env
+    networks:
+      public:
+      internal:
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile
+      - caddy-volume:/data
+
+networks:
+  public:
+    driver: bridge
+
+  internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  redis-volume:
+  postgres-volume:
+  caddy-volume:
+  prometheus-volume:
