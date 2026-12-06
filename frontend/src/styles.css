@@ -26,6 +26,7 @@
     --neutral-700: #334155;
     --neutral-800: #1e293b;
     --neutral-900: #0f172a;
+    --neutral-920: #0d1424;
     --neutral-950: #020617;
 
     --blue-600: #2563eb;
@@ -50,6 +51,7 @@
     --color-surface1: var(--neutral-800);
     --color-surface2: var(--neutral-700);
     --color-surface3: var(--neutral-400);
+    --color-aside: var(--neutral-920);
 
 
 

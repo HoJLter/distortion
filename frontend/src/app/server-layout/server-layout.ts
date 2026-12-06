@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ServersSidebar } from '../shared/servers-sidebar/servers-sidebar';
 import { ServerChat } from './server-chat/server-chat';
 import { ServerOverview } from './server-overview/server-overview';
@@ -12,62 +12,21 @@ import {ServerNavItemModel} from '../shared/data/models/server.models';
     templateUrl: './server-layout.html',
 })
 export class ServerLayout {
-    serverName: string = 'kuharka';
+    channelsOpened = signal(false);
+    membersOpened = signal(false);
 
-    servers: ServerNavItemModel[] = [
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-        {
-            iconPath: 'icon',
-        },
-    ];
+    toggleChannels() {
+        this.channelsOpened.update((v) => !v);
+        this.membersOpened.set(false);
+    }
+
+    toggleMembers() {
+        this.membersOpened.update((v) => !v);
+        this.channelsOpened.set(false);
+    }
+
+    closePanels() {
+        this.channelsOpened.set(false);
+        this.membersOpened.set(false);
+    }
 }

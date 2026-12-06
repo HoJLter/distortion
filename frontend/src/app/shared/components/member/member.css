@@ -7,7 +7,7 @@
 
     align-items: center;
 
-    background-color: var(--color-surface0);
+    background-color: transparent;
     color: var(--color-text-muted);
 
     padding: 10px 40px;

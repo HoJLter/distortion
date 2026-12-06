@@ -1,8 +1,22 @@
 <div class="container">
-<!--    <servers-sidebar-->
-<!--        [servers]="servers"-->
-<!--    />-->
-    <server-overview/>
-    <server-chat/>
-    <server-members/>
+    <aside class="channels-panel" [class.opened]="channelsOpened()">
+        <server-overview/>
+    </aside>
+
+    <main class="chat-panel">
+        <div class="mobile-header">
+            <button (click)="toggleChannels()">☰</button>
+            <button (click)="toggleMembers()">Участники</button>
+        </div>
+
+        <server-chat/>
+    </main>
+
+    <aside class="members-panel" [class.opened]="membersOpened()">
+        <server-members/>
+    </aside>
+
+    @if (channelsOpened() || membersOpened()) {
+        <div class="overlay" (click)="closePanels()"></div>
+    }
 </div>

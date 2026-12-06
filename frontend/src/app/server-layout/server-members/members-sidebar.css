@@ -6,7 +6,7 @@
     height: 100vh;
     padding: 20px 0 0 0;
 
-    background: var(--color-surface0);
+    background: var(--color-aside);
     border:var(--border-width) var(--border-type) var(--color-border);
     border-bottom: none;
     border-top: none;
