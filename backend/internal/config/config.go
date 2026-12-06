@@ -47,7 +47,7 @@ type Config struct {
 func LoadConfig() Config {
 	var config Config
 
-	err := godotenv.Load("../.env")
+	err := godotenv.Load(".env")
 	if err != nil {
 		log.Fatalln("Error while loading .env:", err)
 	}
