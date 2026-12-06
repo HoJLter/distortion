@@ -22,7 +22,8 @@ type DatabaseConfig struct {
 }
 
 type RedisConfig struct {
-	Port int `yaml:"port"`
+	Host string `env:"REDIS_HOST"`
+	Port int    `env:"REDIS_PORT"`
 }
 
 type LoggingConfig struct {

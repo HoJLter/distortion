@@ -39,7 +39,7 @@ func SetupDatabase(cfg config.DatabaseConfig) (*pgxpool.Pool, error) {
 
 func SetupRedis(cfg config.RedisConfig) (*redis.Client, error) {
 	rdb := redis.NewClient(&redis.Options{
-		Addr: "localhost:" + strconv.Itoa(cfg.Port),
+		Addr: cfg.Host + strconv.Itoa(cfg.Port),
 	})
 
 	status := rdb.Ping(context.Background())
