@@ -2,20 +2,22 @@
     debug
 }
 
-${GRAFANA_DOMAIN} {
-    forward_auth backend:3000 {
-        uri /api/auth/grafana
-        copy_headers X-AUTH-USER>X-WEBAUTH-USER
-    }
-    reverse_proxy grafana:3000
-}
-
 ${MESSENGER_DOMAIN} {
     handle /api/* {
         reverse_proxy ${BACKEND_HOST}:${BACKEND_PORT}
     }
 
+    handle /grafana/* {
+        forward_auth ${BACKEND_HOST}:${BACKEND_PORT} {
+            uri /api/auth/grafana
+            copy_headers X-AUTH-USER>X-WEBAUTH-USER
+        }
+        reverse_proxy grafana:3000
+    }
+
     handle {
-        reverse_proxy ${FRONTEND_HOST}:${FRONTEND_HOST}
+        root * /srv
+        try_files {path} /index.html
+        file_server
     }
 }

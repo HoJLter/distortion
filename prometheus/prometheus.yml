@@ -5,4 +5,4 @@ scrape_configs:
   - job_name: "messenger-backend"
     static_configs:
       - targets:
-        - "backend:21000"
+        - "backend:8080"

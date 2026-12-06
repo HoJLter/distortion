@@ -4,6 +4,7 @@ import (
 	"log"
 
 	"github.com/ilyakaznacheev/cleanenv"
+	"github.com/joho/godotenv"
 )
 
 type LoggerType string
@@ -46,7 +47,12 @@ type Config struct {
 func LoadConfig() Config {
 	var config Config
 
-	err := cleanenv.ReadEnv(&config)
+	err := godotenv.Load("../.env")
+	if err != nil {
+		log.Fatalln("Error while loading .env:", err)
+	}
+
+	err = cleanenv.ReadEnv(&config)
 	if err != nil {
 		log.Fatalln("Error while loading environment variables:", err)
 	}
