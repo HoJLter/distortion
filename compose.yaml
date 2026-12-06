@@ -7,6 +7,9 @@ services:
       - .env
     networks:
       internal:
+    depends_on:
+      - postgres
+      - redis
 
   postgres:
     image: postgres
