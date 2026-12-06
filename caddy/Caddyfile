@@ -3,7 +3,11 @@
 }
 
 ${GRAFANA_DOMAIN} {
-
+    forward_auth backend:3000 {
+        uri /api/auth/grafana
+        copy_headers X-AUTH-USER>X-WEBAUTH-USER
+    }
+    reverse_proxy grafana:3000
 }
 
 ${MESSENGER_DOMAIN} {
