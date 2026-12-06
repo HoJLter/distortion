@@ -1,9 +1,4 @@
 services:
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-
   backend:
     build:
       context: ./backend
@@ -50,6 +45,9 @@ services:
       - prometheus-volume:/prometheus
 
   caddy:
+    build:
+      context: .
+      dockerfile: caddy/Dockerfile
     image: caddy
     ports:
       - "443:443"
