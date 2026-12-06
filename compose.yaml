@@ -47,7 +47,7 @@ services:
   caddy:
     build:
       context: .
-      dockerfile: caddy/Dockerfile
+      dockerfile: ./caddy/Dockerfile
     image: caddy
     ports:
       - "443:443"
