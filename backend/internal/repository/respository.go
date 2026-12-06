@@ -15,9 +15,12 @@ func SetupDatabase(cfg config.DatabaseConfig) (*pgxpool.Pool, error) {
 	ctx := context.Background()
 
 	url := fmt.Sprintf(
-		"postgres://messenger:dev_password@%s:%d/messenger",
+		"postgres://%s:%s@%s:%d/%s",
+		cfg.User,
+		cfg.Password,
 		cfg.Host,
 		cfg.Port,
+		cfg.Name,
 	)
 
 	db, err := pgxpool.New(ctx, url)
