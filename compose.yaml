@@ -27,11 +27,19 @@ services:
 
   grafana:
     image: grafana/grafana:latest
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
     networks:
       internal:
+    volumes:
+      - grafana-volume:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
 
   prometheus:
     image: prom/prometeus:latest
+    networks:
+      internal:
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-volume:/prometheus
@@ -60,3 +68,4 @@ volumes:
   postgres-volume:
   caddy-volume:
   prometheus-volume:
+  grafana_volume:
