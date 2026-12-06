@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"server/internal/dto"
+	"server/internal/metrics"
 	"server/internal/repository"
 	"server/internal/ws"
 
@@ -37,6 +38,8 @@ func (h Handler) handleWs(w http.ResponseWriter, r *http.Request) {
 	client := ws.NewWsClient(ctx, conn, channel_uid)
 	h.hub.Subscribe <- client
 	defer func() { h.hub.Unsubscribe <- client }()
+	metrics.ActiveWsConnections.Inc()
+	defer metrics.ActiveWsConnections.Desc()
 
 	for {
 		_, data, err := conn.Read(ctx)

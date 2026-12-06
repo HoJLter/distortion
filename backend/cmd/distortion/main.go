@@ -7,6 +7,7 @@ import (
 	"server/internal/handler"
 	"server/internal/handler/routes"
 	"server/internal/logging"
+	"server/internal/metrics"
 	"server/internal/repository"
 )
 
@@ -38,6 +39,10 @@ func main() {
 	}
 	defer rdb.Close()
 	slog.Debug("Redis setup success")
+
+	// metrics startup
+	metrics.SetupMetrics()
+	slog.Debug("Setting up metrics")
 
 	// server start
 	h := routes.NewHandler(db, rdb)
