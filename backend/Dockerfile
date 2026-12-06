@@ -11,7 +11,7 @@ ENV GOFLAGS="-p=1"
 ENV GOGC=20
 ENV GOMAXPROCS=1
 
-RUN go build -o server ./cmd/distortion
+RUN go build -v -o server ./cmd/distortion
 
 FROM debian:trixie-slim
 
