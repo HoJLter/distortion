@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log/slog"
 	"server/internal/config"
-	"strconv"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -39,7 +38,7 @@ func SetupDatabase(cfg config.DatabaseConfig) (*pgxpool.Pool, error) {
 
 func SetupRedis(cfg config.RedisConfig) (*redis.Client, error) {
 	rdb := redis.NewClient(&redis.Options{
-		Addr: cfg.Host + strconv.Itoa(cfg.Port),
+		Addr: fmt.Sprintf("%s:%d", cfg.Host, cfg.Port),
 	})
 
 	status := rdb.Ping(context.Background())
