@@ -11,6 +11,5 @@ RUN npm run build
 FROM caddy:2-alpine
 
 COPY --from=build /app/dist/ordox/browser /srv
-COPY deploy/caddy/Caddyfile /etc/caddy/Caddyfile
 
 EXPOSE 80 443

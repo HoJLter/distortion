@@ -73,6 +73,7 @@ services:
       public:
       internal:
     volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile
       - caddy-volume:/data
 
   migrations:
