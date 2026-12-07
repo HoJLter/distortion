@@ -10,9 +10,10 @@ export namespace WSMessageType {
 @Service()
 export class WebsocketService {
     private socket = webSocket<WSMessage>("");
-    private serverIP = "localhost"
+    private serverIP = ""
 
     changeChannel(channelId: string) {
+        console.log(`change channel ws request. uid: ${channelId}`);
         this.socket.complete();
         this.socket = webSocket<WSMessage>(`ws://${this.serverIP}:21530/api/ws/${channelId}`);
     }

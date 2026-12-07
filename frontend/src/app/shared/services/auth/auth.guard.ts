@@ -8,7 +8,5 @@ export const authGuard: CanActivateFn = () => {
     const authService = inject(AuthService)
     const router = inject(Router);
 
-    return true;
-
     return authService.isAuthenticated() ? true : router.createUrlTree(['/auth/login'])
 }

@@ -8,7 +8,6 @@ import (
 	"strconv"
 
 	"github.com/go-chi/chi"
-	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 func SlogLoggingMiddleware(next http.Handler) http.Handler {
@@ -25,8 +24,6 @@ func RunServer(cfg config.ServerConfig, h *routes.Handler) error {
 	rootRouter := chi.NewRouter()
 	rootRouter.Use(SlogLoggingMiddleware)
 
-	rootRouter.Handle("/metrics", promhttp.Handler())
-	
 	apiRouter := chi.NewRouter()
 
 	apiRouter.Group(func(sub chi.Router) {

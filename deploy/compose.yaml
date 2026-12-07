@@ -38,29 +38,6 @@ services:
     volumes:
       - redis-volume:/data
 
-  grafana:
-    image: grafana/grafana:latest
-    environment:
-      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
-    env_file:
-      - .env
-    networks:
-      internal:
-    volumes:
-      - ./grafana/grafana.ini:/etc/grafana/grafana.ini:ro
-      - grafana-volume:/var/lib/grafana
-      - ./grafana/provisioning:/etc/grafana/provisioning:ro
-
-
-  prometheus:
-    image: prom/prometheus:latest
-    networks:
-      internal:
-    volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus-volume:/prometheus
-
   caddy:
     image: ghcr.io/${GITHUB_OWNER}/ordox-frontend:${APP_VERSION}
     restart: unless-stopped
@@ -104,5 +81,3 @@ volumes:
   redis-volume:
   postgres-volume:
   caddy-volume:
-  prometheus-volume:
-  grafana-volume:
