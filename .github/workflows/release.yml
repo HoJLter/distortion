@@ -28,7 +28,7 @@ jobs:
           context: ./backend
           push: true
           platforms: linux/amd64
-          tags: ghcr.io/${{ github.repository_owner }}/ordox-backend:${{ github.ref_name }}
+          tags: ghcr.io/hojlter/ordox-backend:${{ github.ref_name }}
 
   frontend:
     runs-on: ubuntu-latest
@@ -49,4 +49,4 @@ jobs:
           context: ./frontend
           push: true
           platforms: linux/amd64
-          tags: ghcr.io/${{ github.repository_owner }}/ordox-frontend:${{ github.ref_name }}
+          tags: ghcr.io/$hojlter/ordox-frontend:${{ github.ref_name }}
