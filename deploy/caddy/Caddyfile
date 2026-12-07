@@ -2,13 +2,13 @@
     debug
 }
 
-${MESSENGER_DOMAIN} {
+{$MESSENGER_DOMAIN} {
     handle /api/* {
-        reverse_proxy ${BACKEND_HOST}:${BACKEND_PORT}
+        reverse_proxy {$BACKEND_HOST}:{$BACKEND_PORT}
     }
 
     handle /grafana/* {
-        forward_auth ${BACKEND_HOST}:${BACKEND_PORT} {
+        forward_auth {$BACKEND_HOST}:{$BACKEND_PORT} {
             uri /api/auth/grafana
             copy_headers X-AUTH-USER>X-WEBAUTH-USER
         }

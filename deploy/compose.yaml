@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ghcr.io/${GITHUB_OWNER}/messenger-backend:${APP_VERSION}
+    image: ghcr.io/${GITHUB_OWNER}/ordox-backend:${APP_VERSION}
     restart: unless-stopped
     env_file:
       - .env
@@ -29,7 +29,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-
+      start_period: 60s
 
   redis:
     image: redis:7
@@ -62,7 +62,7 @@ services:
       - prometheus-volume:/prometheus
 
   caddy:
-    image: ghcr.io/${GITHUB_OWNER}/messenger-frontend:${APP_VERSION}
+    image: ghcr.io/${GITHUB_OWNER}/ordox-frontend:${APP_VERSION}
     restart: unless-stopped
     ports:
       - "443:443"

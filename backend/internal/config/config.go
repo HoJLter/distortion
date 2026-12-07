@@ -35,7 +35,7 @@ type LoggingConfig struct {
 }
 
 type ServerConfig struct {
-	Port int `yaml:"port" env:"SERVER_PORT"`
+	Port int `yaml:"port" env:"BACKEND_PORT"`
 }
 type Config struct {
 	Server   ServerConfig   `yaml:"server"`
