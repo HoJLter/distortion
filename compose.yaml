@@ -12,6 +12,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
+      migrations:
+        condition: service_completed_successfully
 
   postgres:
     image: postgres:17
@@ -62,7 +64,7 @@ services:
   caddy:
     build:
       context: .
-      dockerfile: ./caddy/Dockerfile
+      dockerfile: frontend/Dockerfile
     image: caddy
     ports:
       - "443:443"
@@ -75,6 +77,22 @@ services:
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile
       - caddy-volume:/data
+
+  migrations:
+    image: ghcr.io/pressly/goose:latest
+    volumes:
+      - ./migrations:/migrations:ro
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: postgres://${DATABASE_USER}:${DATABASE_PASSWORD}@${DATABASE_NAME}:5432/${DATABASE_NAME}?sslmode=disable
+      GOOSE_MIGRATION_DIR: /migrations
+    command: ["up"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      internal:
+    restart: "no"
 
 networks:
   public:
