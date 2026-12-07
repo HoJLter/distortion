@@ -10,12 +10,14 @@ export namespace WSMessageType {
 @Service()
 export class WebsocketService {
     private socket = webSocket<WSMessage>("");
-    private serverIP = ""
+    private serverIP = window.location.host;
+    private protocol = window.location.protocol == "https:" ? "wss" : "ws";
 
     changeChannel(channelId: string) {
         console.log(`change channel ws request. uid: ${channelId}`);
+        console.log(`protocol: ${this.protocol}, serverIP: ${this.serverIP}, init protocol: ${window.location.protocol}`);
         this.socket.complete();
-        this.socket = webSocket<WSMessage>(`ws://${this.serverIP}:21530/api/ws/${channelId}`);
+        this.socket = webSocket<WSMessage>(`${this.protocol}://${this.serverIP}/api/ws/${channelId}`);
     }
 
     sendMessage(message: PostMessageRequest) {

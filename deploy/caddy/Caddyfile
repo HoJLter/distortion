@@ -7,17 +7,7 @@
         reverse_proxy {$BACKEND_HOST}:{$BACKEND_PORT}
     }
 
-    handle /grafana/* {
-        forward_auth {$BACKEND_HOST}:{$BACKEND_PORT} {
-            uri /api/auth/grafana
-            copy_headers X-AUTH-USER>X-WEBAUTH-USER
-        }
-        reverse_proxy grafana:3000
-    }
-
     handle {
-        root * /srv
-        try_files {path} /index.html
-        file_server
+        reverse_proxy {$FRONTEND_HOST}:{$FRONTEND_PORT}
     }
 }

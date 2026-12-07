@@ -8,8 +8,8 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM caddy:2-alpine
+FROM nginx:alpine
 
-COPY --from=build /app/dist/ordox/browser /srv
+COPY --from=build /app/dist/ordox/browser /usr/share/nginx/html
 
 EXPOSE 80 443
