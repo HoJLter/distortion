@@ -49,4 +49,4 @@ jobs:
           context: ./frontend
           push: true
           platforms: linux/amd64
-          tags: ghcr.io/$hojlter/ordox-frontend:${{ github.ref_name }}
+          tags: ghcr.io/hojlter/ordox-frontend:${{ github.ref_name }}
