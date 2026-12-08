@@ -1,0 +1,13 @@
+{
+    debug
+}
+
+{$MESSENGER_DOMAIN} {
+    handle /api/* {
+        reverse_proxy {$BACKEND_HOST}:{$BACKEND_PORT}
+    }
+
+    handle {
+        reverse_proxy {$FRONTEND_HOST}:{$FRONTEND_PORT}
+    }
+}
