@@ -1,59 +1,107 @@
 # Ordox
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.0.
+Ordox — self-hosted мессенджер с текстовыми каналами, управлением пользователями и настройками сервера.
 
-## Development server
+Проект находится в разработке.
 
-To start a local development server, run:
+## Возможности
 
-```bash
-ng serve
-```
+- Регистрация и авторизация пользователей.
+- Текстовые каналы с обменом сообщениями в реальном времени.
+- Создание, переименование и удаление каналов.
+- Управление пользователями, блокировка и разблокировка.
+- Настройка имени сервера.
+- Веб-интерфейс с поддержкой мобильных устройств.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+В дальнейшем планируется добавить голосовые каналы и десктопный клиент.
 
-## Code scaffolding
+## Технологии
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Компонент | Технологии |
+|---|---|
+| Backend | Go, Chi, WebSocket |
+| Frontend | Angular, TypeScript |
+| База данных | PostgreSQL |
+| Сессии | Redis |
+| Reverse proxy | Caddy |
+| Мониторинг | Prometheus, Grafana |
+| Развёртывание | Docker Compose |
 
-```bash
-ng generate component component-name
-```
+## Развёртывание
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Для запуска необходимы Docker и Docker Compose.
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+### 1. Скачать проект
 
 ```bash
-ng test
+git clone https://github.com/HoJLter/distortion.git
+cd distortion/deploy
 ```
 
-## Running end-to-end tests
+### 2. Настроить окружение
 
-For end-to-end (e2e) testing, run:
+Создать `.env` на основе шаблона:
 
 ```bash
-ng e2e
+cp .env.example .env
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Открыть `.env` и указать необходимые параметры, включая данные для подключения к PostgreSQL и настройки Grafana.
 
-## Additional Resources
+### 3. Запустить сервер
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+docker compose up -d
+```
+
+Docker Compose запустит необходимые сервисы.
+
+Для просмотра логов:
+
+```bash
+docker compose logs -f
+```
+
+Для остановки:
+
+```bash
+docker compose down
+```
+
+После запуска веб-интерфейс будет доступен по адресу, настроенному в Caddy.
+
+## Разработка
+
+Репозиторий содержит несколько основных директорий:
+
+```text
+distortion/
+├── .github/workflows/  # CI/CD
+├── backend/            # Go API
+├── frontend/           # Angular
+└── deploy/             # Docker Compose и конфигурации
+```
+
+### Frontend
+
+Для локального запуска:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+По умолчанию Angular запускается на `http://localhost:4200`.
+
+### Backend
+
+Для локальной разработки потребуется Go, PostgreSQL и Redis.
+
+```bash
+cd backend
+go mod download
+go run ./cmd/distortion
+```
+
+Перед запуском необходимо настроить переменные окружения
