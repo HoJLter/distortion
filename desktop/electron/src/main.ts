@@ -1,7 +1,10 @@
 import path from 'node:path'
-import {app, BrowserWindow, ipcMain} from 'electron'
+import {app, BrowserWindow} from 'electron'
 
 app.setName('ordox')
+
+import './ipc'
+
 
 function createWindow() {
     const win = new BrowserWindow({
@@ -13,11 +16,11 @@ function createWindow() {
         minHeight: 600,
         minWidth: 600,
         webPreferences: {
-            preload: path.join(__dirname, 'preload.ts'),
-        }
+            preload: path.join(__dirname, 'preload.js'),
+        },
     })
 
-    win.loadURL("http://localhost:4200").then(() => {
+    win.loadURL("http://localhost:4200/server").then(() => {
         console.log("LOAD SUCCESSFULL");
     }).catch(error => {
         console.error(error);

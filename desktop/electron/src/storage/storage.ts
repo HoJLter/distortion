@@ -18,6 +18,7 @@ async function createConfig() {
 async function loadConfig() {
     try {
         const result = await fs.readFile(`${userDir}/config.json`, 'utf8')
+        console.log(userDir, result)
         let config: ConfigModel = JSON.parse(result)
         return config
     }
@@ -52,7 +53,9 @@ async function configRemoveServer(target: ServerModel) {
         return
     }
 
-    config.servers.filter((server) => server != target)
+    config.servers = config.servers.filter(
+        server => server.domain !== target.domain
+    );
 
     await saveConfig(config)
 }
