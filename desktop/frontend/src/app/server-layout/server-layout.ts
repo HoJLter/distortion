@@ -1,16 +1,20 @@
-import { Component, signal } from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import { ServersSidebar } from '../shared/servers-sidebar/servers-sidebar';
 import { ServerChat } from './server-chat/server-chat';
 import { ServerOverview } from './server-overview/server-overview';
 import { MembersSidebar } from './server-members/members-sidebar';
+import {ServersManager} from '../shared/services/presentation/servers-manager';
+import {ServerUnselected} from './empty-states/server-unselected/server-unselected';
+import {WelcomeMessage} from './empty-states/welcome-message/welcome-message';
 
 @Component({
-    imports: [ServerChat, ServerOverview, MembersSidebar],
+    imports: [ServerChat, ServerOverview, MembersSidebar, ServerUnselected, WelcomeMessage],
     selector: 'server-layout',
     styleUrl: './server-layout.css',
     templateUrl: './server-layout.html',
 })
 export class ServerLayout {
+    serversManager = inject(ServersManager);
     channelsOpened = signal(false);
     membersOpened = signal(false);
 

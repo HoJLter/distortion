@@ -26,3 +26,26 @@
 
     gap: var(--server-nav-gap);
 }
+
+
+.add-server-button{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: var(--color-surface1);
+
+    width: var(--server-nav-size);
+    height: var(--server-nav-size);
+
+    border-radius: 10px;
+
+    cursor: default;
+    font-size: 20pt;
+
+    -webkit-user-select: none
+}
+
+.add-server-button:hover{
+    background-color: var(--color-surface2);
+}

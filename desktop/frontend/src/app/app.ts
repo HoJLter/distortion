@@ -1,6 +1,7 @@
-import { Component, signal } from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import {ServersSidebar} from './shared/servers-sidebar/servers-sidebar';
+import {ServersManager} from './shared/services/presentation/servers-manager';
 
 
 @Component({
@@ -10,5 +11,4 @@ import {ServersSidebar} from './shared/servers-sidebar/servers-sidebar';
     templateUrl: './app.html',
 })
 export class App {
-
 }

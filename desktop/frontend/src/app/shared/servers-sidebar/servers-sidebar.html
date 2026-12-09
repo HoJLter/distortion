@@ -1,9 +1,13 @@
 <div class="sidebar">
     <div class="servers-container">
-        @for (server_nav_item of servers; track $index){
-            <server-nav-item
-                [style.background-image]="server_nav_item"
+        @for (server of this.servers(); track server.domain){
+            <server-item
+                [server]="server"
             />
         }
+        <div class="add-server-button">
+            +
+        </div>
     </div>
+
 </div>

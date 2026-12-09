@@ -1,10 +1,27 @@
+:host {
+    --color: #000000;
+    --color-hover: #ffffff;
+}
+
 .server-icon{
-    background-color: var(--color-primary-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: var(--color);
 
     width: var(--server-nav-size);
     height: var(--server-nav-size);
 
     border-radius: 10px;
 
-    cursor: pointer;
+    -webkit-user-select: none
+}
+
+.server-icon:hover{
+    background-color: var(--color-hover);
+}
+
+div{
+    cursor:default;
 }

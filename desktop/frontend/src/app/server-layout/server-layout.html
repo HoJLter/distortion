@@ -1,22 +1,30 @@
 <div class="container">
-    <aside class="channels-panel" [class.opened]="channelsOpened()">
-        <server-overview/>
-    </aside>
+    @if (serversManager.knownServers().length == 0){
+        <welcome-message/>
+    }
+    @else if(!serversManager.currentServer()){
+        <server-unselected/>
+    }
+    @else{
+        <aside class="channels-panel" [class.opened]="channelsOpened()">
+            <server-overview/>
+        </aside>
 
-    <main class="chat-panel">
-        <div class="mobile-header">
-            <button (click)="toggleChannels()">☰</button>
-            <button (click)="toggleMembers()">Участники</button>
-        </div>
+        <main class="chat-panel">
+            <div class="mobile-header">
+                <button (click)="toggleChannels()">☰</button>
+                <button (click)="toggleMembers()">Участники</button>
+            </div>
 
-        <server-chat/>
-    </main>
+            <server-chat/>
+        </main>
 
-    <aside class="members-panel" [class.opened]="membersOpened()">
-        <server-members/>
-    </aside>
+        <aside class="members-panel" [class.opened]="membersOpened()">
+            <server-members/>
+        </aside>
 
-    @if (channelsOpened() || membersOpened()) {
-        <div class="overlay" (click)="closePanels()"></div>
+        @if (channelsOpened() || membersOpened()) {
+            <div class="overlay" (click)="closePanels()"></div>
+        }
     }
 </div>
