@@ -1,5 +1,7 @@
-import { Component, Input } from '@angular/core';
+import {Component, inject, Input} from '@angular/core';
 import {ServerModel} from '../../data/models/desktop-app.models';
+import {ServersManager} from '../../services/presentation/servers-manager';
+import {Router} from '@angular/router';
 
 @Component({
     imports: [],
@@ -12,6 +14,9 @@ export class ServerItem {
         domain: "undef",
         port: -1
     }
+    router = inject(Router);
+
+    serversManager = inject(ServersManager)
 
     name:string = "SV";
     color = "#000000"
@@ -38,6 +43,11 @@ export class ServerItem {
         }
 
         return `hsl(${hash % 360}, ${saturation}%, ${lightness}%)`
+    }
+
+    choose(){
+        this.serversManager.selectServer(this.server)
+        this.router.navigate(['/server'])
     }
 }
 

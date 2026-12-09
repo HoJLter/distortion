@@ -4,6 +4,9 @@ import { AuthLayout } from './auth-layout/auth-layout';
 import { authGuard } from './shared/services/auth/auth.guard';
 import {RegisterForm} from "./auth-layout/register-form/register-form";
 import {LoginForm} from "./auth-layout/login-form/login-form";
+import {SetupLayout} from './setup-layout/setup-layout';
+import {CreateServerForm} from './setup-layout/create-server-form/create-server-form';
+import {JoinServerForm} from './setup-layout/join-server-form/join-server-form';
 
 export const routes: Routes = [
     { path: 'server', component: ServerLayout, canActivate: [authGuard] },
@@ -16,5 +19,13 @@ export const routes: Routes = [
             { path: 'register', component: RegisterForm },
         ],
     },
-    { path: '', redirectTo: '/auth/login', pathMatch: 'full' },
+    {
+        path: 'server-setup',
+        component: SetupLayout,
+        children: [
+            { path: '', redirectTo: 'join-server', pathMatch: 'full' },
+            { path: 'join', component: JoinServerForm },
+            { path: 'create', component: CreateServerForm },
+        ]
+    },
 ];

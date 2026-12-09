@@ -1,3 +1,7 @@
-<div class="server-icon" [style.--color]="color" [style.--color-hover]="color_hover">
+<div class="server-icon"
+     [style.--color]="color"
+     [style.--color-hover]="color_hover"
+    (click)="choose()"
+>
     {{name}}
 </div>
