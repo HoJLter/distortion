@@ -6,7 +6,7 @@ import { MembersSidebar } from './server-members/members-sidebar';
 
 @Component({
     imports: [ServerChat, ServerOverview, MembersSidebar],
-    selector: 'app-server-layout',
+    selector: 'server-layout',
     styleUrl: './server-layout.css',
     templateUrl: './server-layout.html',
 })

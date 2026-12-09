@@ -25,12 +25,7 @@ function createWindow() {
     win.webContents.openDevTools();
 }
 
-ipcMain.on('window:minimize', (event, arg) => {
-    const win = BrowserWindow.fromWebContents(event.sender)
-    win?.minimize()
-});
 
 app.whenReady().then(() => {
     createWindow()
-    const config = require('./services/config.js');
 })
