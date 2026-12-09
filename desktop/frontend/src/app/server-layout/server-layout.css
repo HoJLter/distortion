@@ -1,17 +1,11 @@
 :host {
-    width: 100%;
-}
-
-button{
-    border: none;
-    padding: 5px 8px;
-
-    border-radius: 15px;
+    flex: 1
 }
 
 .container {
+    min-height: 0;
+    height: 100%;
     display: flex;
-    height: 100dvh;
     overflow: hidden;
     width: 100%;
 }
@@ -26,7 +20,6 @@ button{
     min-width: 0;
     display: flex;
     flex-direction: column;
-    width: 100%;
 }
 
 .members-panel {
@@ -36,6 +29,13 @@ button{
 
 .mobile-header {
     display: none;
+}
+
+button{
+    border: none;
+    padding: 5px 8px;
+
+    border-radius: 15px;
 }
 
 @media (max-width: 1100px) {

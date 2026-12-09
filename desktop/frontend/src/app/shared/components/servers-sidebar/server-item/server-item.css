@@ -15,7 +15,9 @@
 
     border-radius: 10px;
 
-    -webkit-user-select: none
+    -webkit-user-select: none;
+
+    cursor: pointer;
 }
 
 .server-icon:hover{
@@ -23,5 +25,5 @@
 }
 
 div{
-    cursor:default;
+    cursor: pointer;
 }

@@ -15,7 +15,7 @@
 }
 
 .container{
-    height: 100vh;
+    height: 100%;
     width: var(--server-overview-width);
     box-sizing: border-box;
 

@@ -1,7 +1,7 @@
 .sidebar {
     box-sizing: border-box;
     width: var(--server-sidebar-width);
-    height: 100vh;
+    height: 100%;
     padding: 50px 0 0 0;
 
     flex-shrink: 0;
@@ -40,7 +40,7 @@
 
     border-radius: 10px;
 
-    cursor: default;
+    cursor: pointer;
     font-size: 20pt;
 
     -webkit-user-select: none

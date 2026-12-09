@@ -7,6 +7,10 @@ declare global {
             addServer(server: ServerModel): Promise<void>;
             removeServer(server: ServerModel): Promise<void>;
             getConfig(): Promise<ConfigModel>;
+
+            hideWin(): Promise<void>;
+            minmaxWin(): Promise<void>;
+            closeWin(): Promise<void>;
         };
     }
 }

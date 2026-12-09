@@ -1,9 +1,8 @@
 import {Component, computed, inject, Input} from '@angular/core';
-import {ServerModel} from '../data/models/desktop-app.models';
 import { ServerItem } from './server-item/server-item';
-import {ServersManager} from '../services/presentation/servers-manager';
 import {Dialog} from '@angular/cdk/dialog';
-import {AddServerModal} from '../modal/add-server-modal/add-server-modal';
+import {ServersManager} from '../../services/presentation/servers-manager';
+import {AddServerModal} from '../../modal/add-server-modal/add-server-modal';
 
 
 @Component({

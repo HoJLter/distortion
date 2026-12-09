@@ -25,6 +25,18 @@ export const mockElectronAPI = {
 
     async removeServer(server: ServerModel) {
         config.servers = config.servers.filter(s => s.domain !== server.domain);
+    },
+
+    async hideWin(): Promise<void> {
+	    console.log("hiding window")
+    },
+
+    async minmaxWin(): Promise<void>{
+        console.log("minmax win")
+    },
+
+    async closeWin(): Promise<void>{
+        console.log("close win")
     }
 };
 

@@ -15,6 +15,7 @@ function createWindow() {
         autoHideMenuBar: true,
         minHeight: 600,
         minWidth: 600,
+        frame: false,
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
         },
@@ -25,7 +26,7 @@ function createWindow() {
     }).catch(error => {
         console.error(error);
     })
-    win.webContents.openDevTools();
+    // win.webContents.openDevTools();
 }
 
 

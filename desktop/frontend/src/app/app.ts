@@ -1,11 +1,11 @@
-import {Component, inject, signal} from '@angular/core';
+import {Component} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import {ServersSidebar} from './shared/servers-sidebar/servers-sidebar';
-import {ServersManager} from './shared/services/presentation/servers-manager';
+import {StatusBar} from './shared/components/status-bar/status-bar';
+import {ServersSidebar} from './shared/components/servers-sidebar/servers-sidebar';
 
 
 @Component({
-    imports: [RouterOutlet, ServersSidebar],
+    imports: [RouterOutlet, ServersSidebar, StatusBar],
     selector: 'app-root',
     styleUrl: './app.css',
     templateUrl: './app.html',
