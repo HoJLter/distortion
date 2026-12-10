@@ -16,16 +16,19 @@ function createWindow() {
         minHeight: 600,
         minWidth: 600,
         frame: false,
+        icon: path.join(__dirname, 'assets/icon.png'),
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
         },
     })
 
-    win.loadURL("http://localhost:4200/server").then(() => {
-        console.log("LOAD SUCCESSFULL");
-    }).catch(error => {
-        console.error(error);
-    })
+    if (app.isPackaged) {
+        win.loadFile(
+            path.join(process.resourcesPath, 'frontend', 'index.html')
+        );
+    } else {
+        win.loadURL('http://localhost:4200');
+    }
     // win.webContents.openDevTools();
 }
 

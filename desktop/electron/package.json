@@ -1,12 +1,14 @@
+
 {
-  "name": "electron",
+  "name": "ordox",
   "version": "0.1.0",
   "description": "",
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc",
     "start": "npm run build && electron .",
-    "dev": "npm run build && concurrently \"tsc --watch\" \"electronmon .\""
+    "dev": "npm run build && concurrently \"tsc --watch\" \"electronmon .\"",
+    "dist": "node scripts/build.mjs"
   },
   "keywords": [],
   "author": "HoJLter",
@@ -16,10 +18,31 @@
     "@types/node": "^26.6.11",
     "concurrently": "^10.1.0",
     "electron": "^45.6.2",
+    "electron-builder": "^26.18.0",
     "electronmon": "^2.0.4",
     "typescript": "^7.0.2"
   },
-  "allowScripts": {
-    "electron@40.10.6": true
+  "build": {
+    "appId": "com.ordox.desktop",
+    "productName": "Ordox",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../frontend/dist/ordox/browser",
+        "to": "frontend"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
   }
 }
