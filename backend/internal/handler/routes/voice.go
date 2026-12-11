@@ -43,6 +43,15 @@ func (h Handler) handleVoiceWs(w http.ResponseWriter, r *http.Request) {
 	}
 	defer conn.CloseNow()
 
+	var joinedChannel string
+	leave := func() {
+		if joinedChannel != "" {
+			h.rm.LeaveRoom(joinedChannel, userUID)
+			joinedChannel = ""
+		}
+	}
+	defer leave()
+
 	slog.Debug("Voice WebSocket connection established", "user_uid", userUID)
 
 	for {
@@ -74,12 +83,20 @@ func (h Handler) handleVoiceWs(w http.ResponseWriter, r *http.Request) {
 		case voiceJoinType:
 			{
 				slog.Debug("Processing voice join", "user_uid", userUID)
-				h.serviceVoiceJoin(r.Context(), conn, userUID, wsMessage.Payload)
+				if joinedChannel != "" {
+					continue
+				}
+
+				channelUID, ok := h.serviceVoiceJoin(r.Context(), conn, userUID, wsMessage.Payload)
+				if !ok {
+					return
+				}
+				joinedChannel = channelUID
 			}
 		case voiceLeaveType:
 			{
 				slog.Debug("Processing voice leave", "user_uid", userUID)
-				h.serviceVoiceLeave(conn, userUID, wsMessage.Payload)
+				leave()
 			}
 		case sdpAnswerType:
 			{
@@ -148,7 +165,7 @@ func (h Handler) serviceVoiceLeave(conn *websocket.Conn, userUID string, rawMess
 	slog.Debug("Voice room leave completed", "user_uid", userUID, "channel_uid", msg.ChannelUID)
 }
 
-func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, userUID string, rawMessage json.RawMessage) {
+func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, userUID string, rawMessage json.RawMessage) (string, bool) {
 	slog.Debug("Voice join processing started", "user_uid", userUID)
 
 	var message dto.WSVoiceJoinOfferDTO
@@ -156,7 +173,11 @@ func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, use
 	if err := json.Unmarshal(rawMessage, &message); err != nil {
 		slog.Error("Websocket unmarshal failed", "err", err)
 		conn.Close(websocket.StatusInternalError, "Websocket unmarshal failed")
-		return
+		return "", false
+	}
+	if message.ChannelUID == "" {
+		conn.Close(websocket.StatusProtocolError, "channel_uid is required")
+		return "", false
 	}
 	offer := message.SDP
 
@@ -179,12 +200,19 @@ func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, use
 				UserUID:         userUID,
 			}
 
-			answer, err := voice.ServiceVoiceJoin(&params)
+			answer, peer, err := voice.ServiceVoiceJoin(&params)
 			if err != nil {
 				slog.Error("Websocket handle sdp offer failed", "err", err)
 				conn.Close(websocket.StatusInternalError, "Websocket handle sdp offer failed")
-				return
+				return "", false
 			}
+
+			joined := false
+			defer func() {
+				if !joined {
+					peer.Close()
+				}
+			}()
 
 			slog.Debug("Voice join SDP offer handled successfully", "user_uid", userUID,
 				"channel_uid", message.ChannelUID, "answer_type", answer.Type.String(),
@@ -195,7 +223,7 @@ func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, use
 			if err != nil {
 				slog.Error("Websocket marshal failed", "err", err)
 				conn.Close(websocket.StatusInternalError, "Websocket marshal failed")
-				return
+				return "", false
 			}
 
 			var wsAnswerMessage dto.WSMessageDTO
@@ -206,7 +234,7 @@ func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, use
 			if err != nil {
 				slog.Error("Websocket marshal failed", "err", err)
 				conn.Close(websocket.StatusInternalError, "Websocket marshal failed")
-				return
+				return "", false
 			}
 
 			slog.Debug("Sending SDP answer to client",
@@ -219,16 +247,23 @@ func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, use
 			if err != nil {
 				slog.Error("Websocket write failed", "err", err)
 				conn.Close(websocket.StatusInternalError, "Websocket write failed")
-				return
+				return "", false
 			}
 
 			slog.Debug("SDP answer sent successfully", "user_uid", userUID, "channel_uid", message.ChannelUID)
+			joined = h.rm.JoinRoom(message.ChannelUID, userUID, peer)
+			if !joined {
+				conn.Close(websocket.StatusPolicyViolation, "Peer already exists")
+				return "", false
+			}
+
+			return message.ChannelUID, true
 		}
 	default:
 		{
 			slog.Error("Websocket unmarshal failed", "err", errors.New("unknown session type"))
 			conn.Close(websocket.StatusInternalError, "Websocket unmarshal failed")
-			return
+			return "", false
 		}
 	}
 }

@@ -6,6 +6,8 @@ import (
 	"github.com/pion/webrtc/v4"
 )
 
+const WSMessageTypeSDPOffer = "sdpOffer"
+
 type WSVoiceJoinOfferDTO struct {
 	ChannelUID string                    `json:"channel_uid"`
 	SDP        webrtc.SessionDescription `json:"sdp"`

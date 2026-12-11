@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"server/internal/dto"
 
 	"github.com/coder/websocket"
 	"github.com/pion/webrtc/v4"
@@ -56,15 +57,26 @@ func (p *Peer) Renegotiate() {
 
 	<-gathering
 
-	data, err := json.Marshal(p.connection.LocalDescription())
+	payload, err := json.Marshal(p.connection.LocalDescription())
 	if err != nil {
-		slog.Error("Renegotiate: Marshal error", "err", err.Error())
+		slog.Error("Renegotiate: marshal SDP offer", "err", err)
 		return
 	}
 
-	err = p.wsSignalingConn.Write(context.Background(), websocket.MessageText, data)
+	data, err := json.Marshal(dto.WSMessageDTO{
+		Type:    dto.WSMessageTypeSDPOffer,
+		Payload: payload,
+	})
 	if err != nil {
-		slog.Error("Renegotiate: Write error", "err", err.Error())
+		slog.Error("Renegotiate: marshal WebSocket message", "err", err)
 		return
 	}
+
+	if err := p.wsSignalingConn.Write(context.Background(), websocket.MessageText, data); err != nil {
+		slog.Error("Renegotiate: write SDP offer", "err", err)
+	}
+}
+
+func (p *Peer) Close() error {
+	return p.connection.Close()
 }

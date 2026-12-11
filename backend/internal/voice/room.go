@@ -16,14 +16,14 @@ func NewRoom() *Room {
 	}
 }
 
-func (r *Room) addPeer(newbieUID string, newbie *Peer) {
+func (r *Room) addPeer(newbieUID string, newbie *Peer) bool {
 	slog.Debug("Room.addPeer called", "user_uid", newbieUID)
 	r.mu.Lock()
 
 	if _, exists := r.peers[newbieUID]; exists {
 		r.mu.Unlock()
 		slog.Warn("Peer already exists", "user_uid", newbieUID)
-		return
+		return false
 	}
 
 	for peerUID, peer := range r.peers {
@@ -59,7 +59,7 @@ func (r *Room) addPeer(newbieUID string, newbie *Peer) {
 		r.Renegotiate("")
 	}
 
-	r.Renegotiate("")
+	return true
 }
 
 func (r *Room) removePeer(killingPeerUID string) {

@@ -59,7 +59,7 @@ export class VoiceService {
                 );
             }
 
-            if (message.type === 'offer') {
+            if (message.type === 'sdpOffer') {
                 await conn.setRemoteDescription(sdp);
 
                 console.log(

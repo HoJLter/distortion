@@ -17,10 +17,10 @@ type HandleSdpOfferParams struct {
 	UserUID         string
 }
 
-func ServiceVoiceJoin(params *HandleSdpOfferParams) (*webrtc.SessionDescription, error) {
+func ServiceVoiceJoin(params *HandleSdpOfferParams) (*webrtc.SessionDescription, *Peer, error) {
 	peer, err := params.API.NewPeerConnection(webrtc.Configuration{})
 	if err != nil {
-		return nil, fmt.Errorf("webrtc.NewPeerConnection error: %v", err)
+		return nil, nil, fmt.Errorf("webrtc.NewPeerConnection error: %v", err)
 	}
 	success := false
 
@@ -38,7 +38,7 @@ func ServiceVoiceJoin(params *HandleSdpOfferParams) (*webrtc.SessionDescription,
 		params.ChannelUID,
 	)
 	if err != nil {
-		return nil, fmt.Errorf("webrtc.NewTrackLocalStaticRTP error: %v", err)
+		return nil, nil, fmt.Errorf("webrtc.NewTrackLocalStaticRTP error: %v", err)
 	}
 
 	peer.OnTrack(func(remoteTrack *webrtc.TrackRemote, receiver *webrtc.RTPReceiver) {
@@ -66,20 +66,20 @@ func ServiceVoiceJoin(params *HandleSdpOfferParams) (*webrtc.SessionDescription,
 	})
 
 	if err := peer.SetRemoteDescription(params.Offer); err != nil {
-		return nil, fmt.Errorf("webrtc.SetRemoteDescription error: %v", err)
+		return nil, nil, fmt.Errorf("webrtc.SetRemoteDescription error: %v", err)
 	}
 
 	localSD, err := peer.CreateAnswer(&webrtc.AnswerOptions{
 		ICETricklingSupported: false,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("peer.CreateAnswer error: %v", err)
+		return nil, nil, fmt.Errorf("peer.CreateAnswer error: %v", err)
 	}
 
 	gathering := webrtc.GatheringCompletePromise(peer)
 
 	if err := peer.SetLocalDescription(localSD); err != nil {
-		return nil, fmt.Errorf("peer.SetLocalDescription error: %v", err)
+		return nil, nil, fmt.Errorf("peer.SetLocalDescription error: %v", err)
 	}
 
 	<-gathering
@@ -99,10 +99,6 @@ func ServiceVoiceJoin(params *HandleSdpOfferParams) (*webrtc.SessionDescription,
 			"state", state.String(),
 		)
 		switch state {
-		case webrtc.PeerConnectionStateConnected:
-			{
-				params.Rm.JoinRoom(params.ChannelUID, params.UserUID, NewPeer(peer, localTrack, params.WsSignalingConn))
-			}
 		case webrtc.PeerConnectionStateFailed:
 			{
 				slog.Warn("WebRTC peer connection failed", "userUID", params.UserUID)
@@ -111,13 +107,9 @@ func ServiceVoiceJoin(params *HandleSdpOfferParams) (*webrtc.SessionDescription,
 			{
 				slog.Warn("WebRTC peer connection closed", "userUID", params.UserUID)
 			}
-		default:
-			{
-				slog.Warn("WebRTC peer connection state is unknown", "userUID", params.UserUID)
-			}
 		}
 	})
 
 	success = true
-	return answer, nil
+	return answer, NewPeer(peer, localTrack, params.WsSignalingConn), nil
 }
