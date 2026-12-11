@@ -10,15 +10,15 @@ import (
 	"github.com/coder/websocket"
 )
 
-type WsClient struct {
+type WsTextClient struct {
 	ctx        context.Context
 	conn       *websocket.Conn
 	messages   chan dto.WSMessageDTO
 	channelUID string
 }
 
-func NewWsClient(ctx context.Context, conn *websocket.Conn, channelUID string) *WsClient {
-	return &WsClient{
+func NewWsTextClient(ctx context.Context, conn *websocket.Conn, channelUID string) *WsTextClient {
+	return &WsTextClient{
 		ctx:        ctx,
 		conn:       conn,
 		messages:   make(chan dto.WSMessageDTO, 64),
@@ -26,7 +26,7 @@ func NewWsClient(ctx context.Context, conn *websocket.Conn, channelUID string) *
 	}
 }
 
-func (w *WsClient) Listen() {
+func (w *WsTextClient) Listen() {
 	for {
 		select {
 		case msg, ok := <-w.messages:
@@ -54,19 +54,19 @@ func (w *WsClient) Listen() {
 }
 
 type Hub struct {
-	wsClients map[*WsClient]struct{}
+	wsClients map[*WsTextClient]struct{}
 
-	Subscribe   chan *WsClient
-	Unsubscribe chan *WsClient
+	Subscribe   chan *WsTextClient
+	Unsubscribe chan *WsTextClient
 
 	Broadcast chan dto.WSMessageDTO
 }
 
 func NewHub() *Hub {
 	return &Hub{
-		wsClients:   make(map[*WsClient]struct{}),
-		Subscribe:   make(chan *WsClient),
-		Unsubscribe: make(chan *WsClient),
+		wsClients:   make(map[*WsTextClient]struct{}),
+		Subscribe:   make(chan *WsTextClient),
+		Unsubscribe: make(chan *WsTextClient),
 		Broadcast:   make(chan dto.WSMessageDTO),
 	}
 }
