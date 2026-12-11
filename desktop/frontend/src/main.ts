@@ -9,7 +9,7 @@ if (!window.electronAPI) {
 }
 
 async function main() {
-    if (isDevMode()) {
+    if (!isDevMode()) {
         const { worker } = await import('./mocks/browser');
         await worker.start();
     }

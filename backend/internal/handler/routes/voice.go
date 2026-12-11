@@ -16,8 +16,10 @@ import (
 )
 
 const (
-	sdpMessageType = "sdpMessage"
+	sdpAnswerType  = "sdpAnswer"
+	sdpOfferType   = "sdpOffer"
 	voiceJoinType  = "voiceJoin"
+	voiceLeaveType = "voiceLeave"
 )
 
 func (h Handler) handleVoiceWs(w http.ResponseWriter, r *http.Request) {
@@ -60,12 +62,60 @@ func (h Handler) handleVoiceWs(w http.ResponseWriter, r *http.Request) {
 			{
 				h.serviceVoiceJoin(r.Context(), conn, userUID, wsMessage.Payload)
 			}
+		case voiceLeaveType:
+			{
+				h.serviceVoiceLeave(conn, userUID, wsMessage.Payload)
+			}
+		case sdpAnswerType:
+			{
+				h.serviceSdpAnswer(conn, userUID, wsMessage.Payload)
+			}
 		}
 	}
 }
 
+func (h Handler) serviceSdpAnswer(conn *websocket.Conn, userUID string, rawMessage json.RawMessage) {
+	var message dto.WSVoiceSdpAnswerDTO
+	if err := json.Unmarshal(rawMessage, &message); err != nil {
+		slog.Error("Websocket unmarshal failed", "err", err)
+		conn.Close(websocket.StatusInternalError, "Websocket unmarshal failed")
+		return
+	}
+
+	if message.SDP.Type != webrtc.SDPTypeAnswer {
+		slog.Error("Websocket unmarshal failed", "err", message.SDP.Type)
+		conn.Close(websocket.StatusProtocolError, "Websocket unmarshal failed")
+		return
+	}
+
+	peer := h.rm.GetPeer(message.ChannelUID, userUID)
+	if peer == nil {
+		slog.Error("Websocket unmarshal failed", "err", message.ChannelUID)
+		conn.Close(websocket.StatusProtocolError, "Websocket unmarshal failed")
+		return
+	}
+
+	if err := peer.SetRemoteDescription(message.SDP); err != nil {
+		slog.Error("Websocket unmarshal failed", "err", err)
+		conn.Close(websocket.StatusProtocolError, "Websocket unmarshal failed")
+		return
+	}
+}
+
+func (h Handler) serviceVoiceLeave(conn *websocket.Conn, userUID string, rawMessage json.RawMessage) {
+	var msg dto.WSVoiceLeaveDTO
+
+	if err := json.Unmarshal(rawMessage, &msg); err != nil {
+		slog.Error("Websocket unmarshal failed", "err", err)
+		conn.Close(websocket.StatusInternalError, "Websocket unmarshal failed")
+		return
+	}
+
+	h.rm.LeaveRoom(msg.ChannelUID, userUID)
+}
+
 func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, userUID string, rawMessage json.RawMessage) {
-	var message dto.WSVoiceJoinDTO
+	var message dto.WSVoiceJoinOfferDTO
 
 	if err := json.Unmarshal(rawMessage, &message); err != nil {
 		slog.Error("Websocket unmarshal failed", "err", err)
@@ -100,7 +150,7 @@ func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, use
 			}
 
 			var wsAnswerMessage dto.WSMessageDTO
-			wsAnswerMessage.Type = sdpMessageType
+			wsAnswerMessage.Type = sdpAnswerType
 			wsAnswerMessage.Payload = payload
 
 			data, err := json.Marshal(wsAnswerMessage)

@@ -15,6 +15,10 @@ type Peer struct {
 	voice           *Voice
 }
 
+func (p *Peer) SetRemoteDescription(answer webrtc.SessionDescription) error {
+	return p.connection.SetRemoteDescription(answer)
+}
+
 type Voice struct {
 	track   *webrtc.TrackLocalStaticRTP  // трек с голосом пира
 	senders map[string]*webrtc.RTPSender // отправители, занимающиеся отправкой этого трека другому пользователю key=UserUID

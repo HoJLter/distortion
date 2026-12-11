@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import {Component, inject} from '@angular/core';
+import {VoiceService} from '../../../shared/services/presentation/voice-service';
 
 @Component({
     imports: [],
@@ -6,4 +7,6 @@ import { Component } from '@angular/core';
     styleUrl: './server-unselected.css',
     templateUrl: './server-unselected.html',
 })
-export class ServerUnselected {}
+export class ServerUnselected {
+    voiceService = inject(VoiceService);
+}

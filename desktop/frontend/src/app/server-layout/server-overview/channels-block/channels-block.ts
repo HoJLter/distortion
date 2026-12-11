@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ChatManager } from '../../../shared/services/presentation/chat-manager';
 import { ChatChannel } from './chat-channel/chat-channel';
+import {VoiceService} from '../../../shared/services/presentation/voice-service';
 
 @Component({
     imports: [ChatChannel],

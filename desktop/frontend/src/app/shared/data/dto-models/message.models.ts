@@ -18,11 +18,3 @@ export interface PostMessageRequest {
     content: string;
 }
 
-export interface WSMessage {
-    type: string;
-    payload: Object;
-}
-
-
-
-

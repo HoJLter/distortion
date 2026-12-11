@@ -6,9 +6,18 @@ import (
 	"github.com/pion/webrtc/v4"
 )
 
-type WSVoiceJoinDTO struct {
+type WSVoiceJoinOfferDTO struct {
 	ChannelUID string                    `json:"channel_uid"`
 	SDP        webrtc.SessionDescription `json:"sdp"`
+}
+
+type WSVoiceSdpAnswerDTO struct {
+	ChannelUID string                    `json:"channel_uid"`
+	SDP        webrtc.SessionDescription `json:"sdp"`
+}
+
+type WSVoiceLeaveDTO struct {
+	ChannelUID string `json:"channel_uid"`
 }
 
 type WSPostMessageDTO struct {

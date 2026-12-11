@@ -26,8 +26,23 @@ func (rm RoomManager) JoinRoom(channelUID string, userUID string, peer *Peer) {
 func (rm RoomManager) LeaveRoom(channelUID string, userUID string) {
 	room, ok := rm.rooms[channelUID]
 	if !ok {
-		slog.Error("RoomManager JoinRoom: room does not exist", "channelUID", channelUID)
+		slog.Error("RoomManager LeaveRoom: room does not exist", "channelUID", channelUID)
 		return
 	}
 	room.removePeer(userUID)
+}
+
+func (rm RoomManager) GetPeer(channelUID string, userUID string) *Peer {
+	room, ok := rm.rooms[channelUID]
+	if !ok {
+		slog.Error("RoomManager GetPeer: room does not exist", "channelUID", channelUID)
+		return nil
+	}
+	peer, ok := room.peers[userUID]
+	if !ok {
+		slog.Error("RoomManager GetPeer: peer does not exist", "channelUID", channelUID)
+		return nil
+	}
+
+	return peer
 }

@@ -1,6 +1,7 @@
 import { Service, Signal, WritableSignal } from '@angular/core';
-import { PostMessageRequest, WSMessage } from '../../data/dto-models/message.models';
+import { PostMessageRequest } from '../../data/dto-models/message.models';
 import {webSocket} from "rxjs/webSocket";
+import {WSMessage} from '../../data/dto-models/websocket.models';
 
 export namespace WSMessageType {
     export const broadcastMessage = "broadcastMessage";
