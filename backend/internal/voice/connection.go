@@ -12,15 +12,23 @@ type HandleSdpOfferParams struct {
 	Rm              *RoomManager
 	Offer           webrtc.SessionDescription
 	WsSignalingConn *websocket.Conn
+	API             *webrtc.API
 	ChannelUID      string
 	UserUID         string
 }
 
-func HandleVoiceJoinOffer(params *HandleSdpOfferParams) (*webrtc.SessionDescription, error) {
-	peer, err := webrtc.NewPeerConnection(webrtc.Configuration{})
+func ServiceVoiceJoin(params *HandleSdpOfferParams) (*webrtc.SessionDescription, error) {
+	peer, err := params.API.NewPeerConnection(webrtc.Configuration{})
 	if err != nil {
 		return nil, fmt.Errorf("webrtc.NewPeerConnection error: %v", err)
 	}
+	success := false
+
+	defer func() {
+		if !success {
+			peer.Close()
+		}
+	}()
 
 	localTrack, err := webrtc.NewTrackLocalStaticRTP(
 		webrtc.RTPCodecCapability{
@@ -29,17 +37,30 @@ func HandleVoiceJoinOffer(params *HandleSdpOfferParams) (*webrtc.SessionDescript
 		params.UserUID,
 		params.ChannelUID,
 	)
+	if err != nil {
+		return nil, fmt.Errorf("webrtc.NewTrackLocalStaticRTP error: %v", err)
+	}
 
 	peer.OnTrack(func(remoteTrack *webrtc.TrackRemote, receiver *webrtc.RTPReceiver) {
+		var count int
 		for {
 			packet, _, err := remoteTrack.ReadRTP()
 			if err != nil {
-				slog.Warn("ReadRTP error: %v", err)
-				continue
+				slog.Warn("ReadRTP failed", "err", err)
+				return
 			}
+
+			count++
+
+			if count%100 == 0 {
+				slog.Debug("RTP packets received",
+					"user_uid", params.UserUID,
+					"count", count,
+				)
+			}
+
 			if err := localTrack.WriteRTP(packet); err != nil {
-				slog.Warn("WriteRTP error: %v", err)
-				continue
+				slog.Warn("WriteRTP failed", "err", err)
 			}
 		}
 	})
@@ -65,27 +86,38 @@ func HandleVoiceJoinOffer(params *HandleSdpOfferParams) (*webrtc.SessionDescript
 
 	answer := peer.LocalDescription()
 
+	peer.OnICEConnectionStateChange(func(state webrtc.ICEConnectionState) {
+		slog.Debug("ICE connection state changed",
+			"user_uid", params.UserUID,
+			"state", state.String(),
+		)
+	})
+
 	peer.OnConnectionStateChange(func(state webrtc.PeerConnectionState) {
+		slog.Debug("WebRTC connection state changed",
+			"user_uid", params.UserUID,
+			"state", state.String(),
+		)
 		switch state {
 		case webrtc.PeerConnectionStateConnected:
 			{
-				slog.Debug("Websocket connection established", "peer", answer)
 				params.Rm.JoinRoom(params.ChannelUID, params.UserUID, NewPeer(peer, localTrack, params.WsSignalingConn))
 			}
 		case webrtc.PeerConnectionStateFailed:
 			{
-				slog.Warn("Websocket connection failed", "peer", answer)
+				slog.Warn("WebRTC peer connection failed", "userUID", params.UserUID)
 			}
 		case webrtc.PeerConnectionStateClosed:
 			{
-				slog.Warn("Websocket connection closed", "peer", answer)
+				slog.Warn("WebRTC peer connection closed", "userUID", params.UserUID)
 			}
 		default:
 			{
-				slog.Warn("Websocket peer connection state is unknown", "peer", answer)
+				slog.Warn("WebRTC peer connection state is unknown", "userUID", params.UserUID)
 			}
 		}
 	})
 
+	success = true
 	return answer, nil
 }

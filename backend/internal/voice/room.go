@@ -10,17 +10,30 @@ type Room struct {
 	peers map[string]*Peer
 }
 
+func NewRoom() *Room {
+	return &Room{
+		peers: make(map[string]*Peer),
+	}
+}
+
 func (r *Room) addPeer(newbieUID string, newbie *Peer) {
+	slog.Debug("Room.addPeer called", "user_uid", newbieUID)
 	r.mu.Lock()
+
+	if _, exists := r.peers[newbieUID]; exists {
+		r.mu.Unlock()
+		slog.Warn("Peer already exists", "user_uid", newbieUID)
+		return
+	}
 
 	for peerUID, peer := range r.peers {
 		newbieSender, err := peer.connection.AddTrack(newbie.voice.track)
 		if err != nil {
 			slog.Error("Error while adding track", "err", err.Error())
-			r.mu.Unlock()
 			continue
 		}
 		newbie.voice.senders[peerUID] = newbieSender
+		slog.Debug("Track added", "from", newbieUID, "to", peerUID)
 
 		peerSender, err := newbie.connection.AddTrack(peer.voice.track)
 		if err != nil {
@@ -29,17 +42,24 @@ func (r *Room) addPeer(newbieUID string, newbie *Peer) {
 			if err := peer.connection.RemoveTrack(newbieSender); err != nil {
 				slog.Error("Error while removing track", "err", err.Error())
 			}
-			r.mu.Unlock()
 			continue
 		}
+		slog.Debug("Track added", "from", peerUID, "to", newbieUID)
 
 		peer.voice.senders[newbieUID] = peerSender
 	}
 
 	r.peers[newbieUID] = newbie
 
+	shouldRenegotiate := len(r.peers) > 1
+
 	r.mu.Unlock()
-	r.Renegotiate(newbieUID)
+
+	if shouldRenegotiate {
+		r.Renegotiate("")
+	}
+
+	r.Renegotiate("")
 }
 
 func (r *Room) removePeer(killingPeerUID string) {
@@ -52,44 +72,45 @@ func (r *Room) removePeer(killingPeerUID string) {
 	}
 
 	for otherPeerUID, otherPeer := range r.peers {
-		if otherPeerUID != killingPeerUID {
-			err := otherPeer.connection.RemoveTrack(peerToKill.voice.senders[otherPeerUID])
-			if err != nil {
-				slog.Error("Error while removing track", "err", err.Error())
-				r.mu.Unlock()
-				continue
-			}
-
-			err = peerToKill.connection.RemoveTrack(otherPeer.voice.senders[killingPeerUID])
-			if err != nil {
-				slog.Error("Error while removing track", "err", err.Error())
-				r.mu.Unlock()
-				continue
-			}
-			delete(otherPeer.voice.senders, killingPeerUID)
-
+		if otherPeerUID == killingPeerUID {
+			continue
 		}
+
+		sender, ok := peerToKill.voice.senders[otherPeerUID]
+		if !ok {
+			continue
+		}
+
+		if err := otherPeer.connection.RemoveTrack(sender); err != nil {
+			slog.Error("Error while removing track", "err", err)
+			continue
+		}
+
+		delete(peerToKill.voice.senders, otherPeerUID)
+		delete(otherPeer.voice.senders, killingPeerUID)
 	}
 
 	delete(r.peers, killingPeerUID)
 	r.mu.Unlock()
+
 	if err := peerToKill.connection.Close(); err != nil {
-		slog.Error("Error while closing connection", "err", err.Error())
-		return
+		slog.Error("Error while closing connection", "err", err)
 	}
 
-	r.Renegotiate(killingPeerUID)
+	r.Renegotiate("")
 }
 
-func (r *Room) Renegotiate(initiatorUID string) {
+func (r *Room) Renegotiate(excludeUID string) {
+	slog.Debug("Room.Renegotiate called", "exclude_uid", excludeUID)
 	r.mu.RLock()
-	peers := make([]*Peer, 0, len(r.peers))
 
+	peers := make([]*Peer, 0, len(r.peers))
 	for userUID, peer := range r.peers {
-		if userUID != initiatorUID {
+		if userUID != excludeUID {
 			peers = append(peers, peer)
 		}
 	}
+
 	r.mu.RUnlock()
 
 	for _, peer := range peers {

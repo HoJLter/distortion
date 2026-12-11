@@ -7,6 +7,9 @@ services:
       - .env
     networks:
       internal:
+      public:
+    ports:
+      - "${WEBRTC_UDP_PORT}:${WEBRTC_UDP_PORT}/udp"
     depends_on:
       postgres:
         condition: service_healthy

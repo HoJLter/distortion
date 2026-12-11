@@ -38,7 +38,7 @@ func (r RedisRepository) CreateSession(ctx context.Context, userUID string) (str
 func (r RedisRepository) GetUserUidBySession(ctx context.Context, sessionUID string) (string, error) {
 	result, err := r.rdb.Get(ctx, "session:"+sessionUID).Result()
 	if err != nil {
-		return "", fmt.Errorf("error while get: %w", err)
+		return "", fmt.Errorf("error while get for %s: %w", sessionUID, err)
 	}
 	return result, nil
 }

@@ -15,6 +15,25 @@ export class VoiceService {
         const conn = new RTCPeerConnection();
         this.conn = conn;
 
+        conn.ontrack = (event) => {
+            console.log('Received remote track:', event.track);
+
+            const audio = new Audio();
+
+            audio.srcObject = new MediaStream([event.track]);
+            audio.autoplay = true;
+
+            audio.play().catch(console.error);
+        };
+
+        conn.oniceconnectionstatechange = () => {
+            console.log('Client ICE state:', conn.iceConnectionState);
+        };
+
+        conn.onconnectionstatechange = () => {
+            console.log('Client WebRTC state:', conn.connectionState);
+        };
+
         await this.signaling.connect();
 
         this.microphone = await navigator.mediaDevices.getUserMedia({audio: true});
@@ -23,6 +42,7 @@ export class VoiceService {
         }
 
         this.signalingSubscription = this.signaling.messages.subscribe(async (message) => {
+            console.log('Voice signaling message:', message.type);
             if (this.conn !== conn) {
                 return;
             }
@@ -31,15 +51,35 @@ export class VoiceService {
 
             if (message.type === 'sdpAnswer') {
                 await conn.setRemoteDescription(sdp);
+
+                console.log(
+                    'Server ICE candidates:',
+                    sdp.sdp?.split('\n')
+                        .filter(line => line.startsWith('a=candidate:'))
+                );
             }
 
-            if (message.type === 'sdpOffer') {
+            if (message.type === 'offer') {
                 await conn.setRemoteDescription(sdp);
+
+                console.log(
+                    conn.getTransceivers().map(t => ({
+                        direction: t.direction,
+                        currentDirection: t.currentDirection
+                    }))
+                );
 
                 const answer = await conn.createAnswer();
                 await conn.setLocalDescription(answer);
 
                 await this.waitForICE(conn);
+
+                console.log(
+                    'Client ICE candidates:',
+                    conn.localDescription?.sdp
+                        ?.split('\n')
+                        .filter(line => line.startsWith('a=candidate:'))
+                );
 
                 const sendingMsg: WSMessage = {
                     type: 'sdpAnswer',
@@ -66,14 +106,7 @@ export class VoiceService {
             }
         });
 
-        conn.ontrack = (event) => {
-            const audio = new Audio();
 
-            audio.srcObject = new MediaStream([event.track]);
-            audio.autoplay = true;
-
-            audio.play().catch(console.error);
-        };
     }
 
     disconnect() {

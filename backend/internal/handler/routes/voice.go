@@ -23,12 +23,16 @@ const (
 )
 
 func (h Handler) handleVoiceWs(w http.ResponseWriter, r *http.Request) {
+	slog.Debug("Voice WebSocket request received", "remote_addr", r.RemoteAddr, "path", r.URL.Path)
+
 	userUID, ok := r.Context().Value("user_uid").(string)
 	if !ok {
 		slog.Error("user_uid not found in context")
 		http.Error(w, "user_uid not found in context", http.StatusInternalServerError)
 		return
 	}
+
+	slog.Debug("Voice WebSocket user authenticated", "user_uid", userUID)
 
 	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{
 		InsecureSkipVerify: true,
@@ -39,16 +43,23 @@ func (h Handler) handleVoiceWs(w http.ResponseWriter, r *http.Request) {
 	}
 	defer conn.CloseNow()
 
+	slog.Debug("Voice WebSocket connection established", "user_uid", userUID)
+
 	for {
+		slog.Debug("Waiting for voice WebSocket message", "user_uid", userUID)
+
 		_, data, err := conn.Read(r.Context())
 		if err != nil {
 			status := websocket.CloseStatus(err)
 			if status == websocket.StatusNormalClosure {
+				slog.Debug("Voice WebSocket closed normally", "user_uid", userUID)
 				return
 			}
 			slog.Error("Websocket read failed", "err", err)
 			return
 		}
+
+		slog.Debug("Voice WebSocket message received", "user_uid", userUID, "bytes", len(data))
 
 		var wsMessage dto.WSMessageDTO
 		if err := json.Unmarshal(data, &wsMessage); err != nil {
@@ -57,17 +68,22 @@ func (h Handler) handleVoiceWs(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		slog.Debug("Voice WebSocket message decoded", "user_uid", userUID, "type", wsMessage.Type)
+
 		switch wsMessage.Type {
 		case voiceJoinType:
 			{
+				slog.Debug("Processing voice join", "user_uid", userUID)
 				h.serviceVoiceJoin(r.Context(), conn, userUID, wsMessage.Payload)
 			}
 		case voiceLeaveType:
 			{
+				slog.Debug("Processing voice leave", "user_uid", userUID)
 				h.serviceVoiceLeave(conn, userUID, wsMessage.Payload)
 			}
 		case sdpAnswerType:
 			{
+				slog.Debug("Processing SDP answer", "user_uid", userUID)
 				h.serviceSdpAnswer(conn, userUID, wsMessage.Payload)
 			}
 		}
@@ -75,6 +91,8 @@ func (h Handler) handleVoiceWs(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h Handler) serviceSdpAnswer(conn *websocket.Conn, userUID string, rawMessage json.RawMessage) {
+	slog.Debug("SDP answer processing started", "user_uid", userUID)
+
 	var message dto.WSVoiceSdpAnswerDTO
 	if err := json.Unmarshal(rawMessage, &message); err != nil {
 		slog.Error("Websocket unmarshal failed", "err", err)
@@ -82,11 +100,17 @@ func (h Handler) serviceSdpAnswer(conn *websocket.Conn, userUID string, rawMessa
 		return
 	}
 
+	slog.Debug("SDP answer decoded", "user_uid", userUID, "channel_uid", message.ChannelUID,
+		"sdp_type", message.SDP.Type.String(), "sdp_bytes", len(message.SDP.SDP),
+	)
+
 	if message.SDP.Type != webrtc.SDPTypeAnswer {
 		slog.Error("Websocket unmarshal failed", "err", message.SDP.Type)
 		conn.Close(websocket.StatusProtocolError, "Websocket unmarshal failed")
 		return
 	}
+
+	slog.Debug("Looking up peer for SDP answer", "user_uid", userUID, "channel_uid", message.ChannelUID)
 
 	peer := h.rm.GetPeer(message.ChannelUID, userUID)
 	if peer == nil {
@@ -95,14 +119,20 @@ func (h Handler) serviceSdpAnswer(conn *websocket.Conn, userUID string, rawMessa
 		return
 	}
 
+	slog.Debug("Applying remote SDP answer", "user_uid", userUID, "channel_uid", message.ChannelUID)
+
 	if err := peer.SetRemoteDescription(message.SDP); err != nil {
 		slog.Error("Websocket unmarshal failed", "err", err)
 		conn.Close(websocket.StatusProtocolError, "Websocket unmarshal failed")
 		return
 	}
+
+	slog.Debug("Remote SDP answer applied successfully", "user_uid", userUID, "channel_uid", message.ChannelUID)
 }
 
 func (h Handler) serviceVoiceLeave(conn *websocket.Conn, userUID string, rawMessage json.RawMessage) {
+	slog.Debug("Voice leave processing started", "user_uid", userUID)
+
 	var msg dto.WSVoiceLeaveDTO
 
 	if err := json.Unmarshal(rawMessage, &msg); err != nil {
@@ -111,10 +141,16 @@ func (h Handler) serviceVoiceLeave(conn *websocket.Conn, userUID string, rawMess
 		return
 	}
 
+	slog.Debug("Leaving voice room", "user_uid", userUID, "channel_uid", msg.ChannelUID)
+
 	h.rm.LeaveRoom(msg.ChannelUID, userUID)
+
+	slog.Debug("Voice room leave completed", "user_uid", userUID, "channel_uid", msg.ChannelUID)
 }
 
 func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, userUID string, rawMessage json.RawMessage) {
+	slog.Debug("Voice join processing started", "user_uid", userUID)
+
 	var message dto.WSVoiceJoinOfferDTO
 
 	if err := json.Unmarshal(rawMessage, &message); err != nil {
@@ -124,23 +160,36 @@ func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, use
 	}
 	offer := message.SDP
 
+	slog.Debug("Voice join offer decoded", "user_uid", userUID,
+		"channel_uid", message.ChannelUID, "sdp_type", offer.Type.String(),
+		"sdp_bytes", len(offer.SDP),
+	)
+
 	switch offer.Type {
 	case webrtc.SDPTypeOffer:
 		{
+			slog.Debug("Handling voice join SDP offer", "user_uid", userUID, "channel_uid", message.ChannelUID)
+
 			params := voice.HandleSdpOfferParams{
 				Rm:              h.rm,
 				Offer:           offer,
+				API:             h.webrtcAPI,
 				WsSignalingConn: conn,
 				ChannelUID:      message.ChannelUID,
 				UserUID:         userUID,
 			}
 
-			answer, err := voice.HandleVoiceJoinOffer(&params)
+			answer, err := voice.ServiceVoiceJoin(&params)
 			if err != nil {
 				slog.Error("Websocket handle sdp offer failed", "err", err)
 				conn.Close(websocket.StatusInternalError, "Websocket handle sdp offer failed")
 				return
 			}
+
+			slog.Debug("Voice join SDP offer handled successfully", "user_uid", userUID,
+				"channel_uid", message.ChannelUID, "answer_type", answer.Type.String(),
+				"answer_sdp_bytes", len(answer.SDP),
+			)
 
 			payload, err := json.Marshal(answer)
 			if err != nil {
@@ -160,12 +209,20 @@ func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, use
 				return
 			}
 
+			slog.Debug("Sending SDP answer to client",
+				"user_uid", userUID,
+				"channel_uid", message.ChannelUID,
+				"bytes", len(data),
+			)
+
 			err = conn.Write(ctx, websocket.MessageText, data)
 			if err != nil {
 				slog.Error("Websocket write failed", "err", err)
 				conn.Close(websocket.StatusInternalError, "Websocket write failed")
 				return
 			}
+
+			slog.Debug("SDP answer sent successfully", "user_uid", userUID, "channel_uid", message.ChannelUID)
 		}
 	default:
 		{
@@ -177,6 +234,8 @@ func (h Handler) serviceVoiceJoin(ctx context.Context, conn *websocket.Conn, use
 }
 
 func SetupVoiceRouter(parentRouter chi.Router, h *Handler) {
+	slog.Debug("Setting up voice router")
+
 	go h.hub.Run()
 
 	voiceRouter := chi.NewRouter()
@@ -186,4 +245,6 @@ func SetupVoiceRouter(parentRouter chi.Router, h *Handler) {
 		sub.Use(h.AccessMiddleware(repository.AdminRole, repository.UserRole))
 		sub.Get("/ws", h.handleVoiceWs)
 	})
+
+	slog.Debug("Voice WebSocket route registered", "path", "/voice/ws")
 }

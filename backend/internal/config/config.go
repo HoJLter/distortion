@@ -37,11 +37,18 @@ type LoggingConfig struct {
 type ServerConfig struct {
 	Port int `yaml:"port" env:"BACKEND_PORT"`
 }
+
+type WebRTCConfig struct {
+	ExternalIP string `env:"WEBRTC_EXTERNAL_IP"`
+	UDPPort    int    `env:"WEBRTC_UDP_PORT"`
+}
+
 type Config struct {
 	Server   ServerConfig   `yaml:"server"`
 	Database DatabaseConfig `yaml:"database"`
 	Redis    RedisConfig    `yaml:"redis"`
 	Logger   LoggingConfig  `yaml:"logger"`
+	WebRTC   WebRTCConfig   `yaml:"webrtc"`
 }
 
 func LoadConfig() Config {

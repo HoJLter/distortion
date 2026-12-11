@@ -8,6 +8,7 @@ import (
 	"server/internal/handler/routes"
 	"server/internal/logging"
 	"server/internal/repository"
+	"server/internal/voice"
 )
 
 func main() {
@@ -31,6 +32,12 @@ func main() {
 	defer db.Close()
 	slog.Debug("Repository setup success")
 
+	api, err := voice.NewWebRTCAPI(cfg.WebRTC)
+	if err != nil {
+		return
+	}
+	slog.Debug("Voice API setup success")
+
 	// redis startup
 	rdb, err := repository.SetupRedis(cfg.Redis)
 	if err != nil {
@@ -40,7 +47,7 @@ func main() {
 	slog.Debug("Redis setup success")
 
 	// server start
-	h := routes.NewHandler(db, rdb)
+	h := routes.NewHandler(db, rdb, api)
 	err = handler.RunServer(cfg.Server, h)
 	if err != nil {
 		return
