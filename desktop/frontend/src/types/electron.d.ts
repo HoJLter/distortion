@@ -11,6 +11,14 @@ declare global {
             hideWin(): Promise<void>;
             minmaxWin(): Promise<void>;
             closeWin(): Promise<void>;
+            async
+            createServer(rawValue: {
+                domain: string;
+                host: string;
+                password: string;
+                port: number;
+                username: string
+            }): any;
         };
     }
 }

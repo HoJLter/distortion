@@ -1,6 +1,9 @@
 import {ipcMain, app, BrowserWindow} from 'electron'
 import {configAddServer, configRemoveServer, loadConfig} from "./storage/storage";
-import {ServerModel} from "./models/models";
+import {CreateServerRequest, ServerModel} from "./models/models";
+import {pathToFileURL} from "node:url";
+import {DeploymentService} from "./deployment/deploymentService";
+import path from "node:path";
 
 
 ipcMain.handle('get-config', async () => {
@@ -66,3 +69,26 @@ ipcMain.handle('hide-win', async (event) => {
         win.minimize()
     }
 })
+
+
+ipcMain.handle('create-server', async (event, request: CreateServerRequest) => {
+    const frontend = pathToFileURL(
+        path.join(process.resourcesPath, 'frontend', 'index.html')
+    );
+
+    const frame = event.senderFrame;
+
+    if (!frame || frame !== event.sender.mainFrame) {
+        throw new Error('Invalid sender');
+    }
+
+    const sender = new URL(frame.url);
+
+    if (sender.protocol !== 'file:' || sender.pathname !== frontend.pathname) {
+        throw new Error('Invalid sender');
+    }
+
+    const deploymentService = new DeploymentService();
+
+    await deploymentService.deploy(request);
+});

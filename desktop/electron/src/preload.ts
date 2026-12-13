@@ -1,4 +1,4 @@
-import {ConfigModel, ServerModel} from "./models/models";
+import {ConfigModel, CreateServerRequest, ServerModel} from "./models/models";
 
 const {contextBridge, ipcRenderer} = require("electron");
 
@@ -10,4 +10,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     hideWin: (): Promise<ConfigModel> => ipcRenderer.invoke('hide-win'),
     minmaxWin: (): Promise<void> => ipcRenderer.invoke('min-max-win'),
     closeWin: (): Promise<ConfigModel> => ipcRenderer.invoke('close-win'),
+
+    createServer: (request: CreateServerRequest): Promise<void> => ipcRenderer.invoke('create-server', request),
 })
