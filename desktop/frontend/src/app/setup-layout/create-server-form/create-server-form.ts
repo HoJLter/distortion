@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import {Component, inject} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import {ServersManager} from '../../shared/services/presentation/servers-manager';
 
 @Component({
     imports: [ReactiveFormsModule],
@@ -16,7 +17,16 @@ export class CreateServerForm {
         port: new FormControl(22, { nonNullable: true }),
     });
 
+    private serversManager = inject(ServersManager);
+
     async onSubmit() {
-        await window.electronAPI.createServer(this.form.getRawValue());
+        const request = this.form.getRawValue();
+
+        await window.electronAPI.createServer(request);
+
+        this.serversManager.addServer({
+            domain: request.domain,
+            port: 443,
+        });
     }
 }

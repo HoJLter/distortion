@@ -122,7 +122,7 @@ export class DeploymentService {
         console.log('Creating .env');
 
         const env = `
-APP_VERSION=v${app.getVersion()}
+APP_VERSION=v${ /* app.getVersion() */ ''}dev
 GITHUB_OWNER=hojlter
 
 MESSENGER_DOMAIN=${request.domain}

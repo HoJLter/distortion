@@ -35,6 +35,16 @@
       {
         "from": "../frontend/dist/ordox/browser",
         "to": "frontend"
+      },
+      {
+        "from": "../../deploy",
+        "to": "deploy",
+        "filter": [
+          "compose.yaml",
+          "nginx/**/*",
+          "caddy/**/*",
+          "migrations/**/*"
+        ]
       }
     ],
     "win": {
