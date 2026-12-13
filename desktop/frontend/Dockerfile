@@ -12,4 +12,4 @@ FROM nginx:alpine
 
 COPY --from=build /app/dist/ordox/browser /usr/share/nginx/html
 
-EXPOSE 80 443
+EXPOSE 8080

@@ -1,7 +1,8 @@
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import {StatusBar} from './shared/components/status-bar/status-bar';
 import {ServersSidebar} from './shared/components/servers-sidebar/servers-sidebar';
+import {PlatformService} from './shared/services/presentation/platform-service';
 
 
 @Component({
@@ -11,4 +12,5 @@ import {ServersSidebar} from './shared/components/servers-sidebar/servers-sideba
     templateUrl: './app.html',
 })
 export class App {
+    platform = inject(PlatformService);
 }

@@ -1,11 +1,11 @@
-import { Service } from '@angular/core';
-import {WSMessage} from '../../data/dto-models/websocket.models';
-import {Subject} from 'rxjs';
+import { inject, Service } from '@angular/core';
+import { WSMessage } from '../../data/dto-models/websocket.models';
+import { Subject } from 'rxjs';
+import { ServersManager } from '../presentation/servers-manager';
 
 @Service()
 export class WebrtcSignalingService {
-    private serverIP: string = window.location.host;
-    private protocol = window.location.protocol == "https:" ? "wss" : "ws";
+    private wsOrigin = inject(ServersManager).wsOrigin;
     private socket: WebSocket | null = null;
 
     private messagesSubject = new Subject<WSMessage>();
@@ -14,7 +14,7 @@ export class WebrtcSignalingService {
     connect(): Promise<void> {
         return new Promise((resolve, reject) => {
             const socket = new WebSocket(
-                `${this.protocol}://${this.serverIP}/api/voice/ws`
+                `${this.wsOrigin()}/api/voice/ws`
             );
 
             this.socket = socket;
@@ -51,7 +51,7 @@ export class WebrtcSignalingService {
         this.socket.send(JSON.stringify(message));
     }
 
-    disconnect(){
+    disconnect() {
         this.socket?.close();
         this.socket = null;
     }

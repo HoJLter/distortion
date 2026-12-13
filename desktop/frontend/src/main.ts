@@ -4,9 +4,10 @@ import { App } from './app/app';
 import {isDevMode} from '@angular/core';
 import { mockElectronAPI } from './mocks/electron-api.mock';
 
-if (!window.electronAPI) {
-    window.electronAPI = mockElectronAPI;
-}
+// если че можно расскомитить для включения версии электрон
+// if (!window.electronAPI) {
+//     window.electronAPI = mockElectronAPI;
+// }
 
 async function main() {
     if (!isDevMode()) {

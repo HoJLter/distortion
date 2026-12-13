@@ -1,8 +1,12 @@
 <main>
     <div class="app-container">
-        <status-bar></status-bar>
+        @if (platform.isElectron) {
+            <status-bar></status-bar>
+        }
         <div class="layout-container">
-            <servers-sidebar></servers-sidebar>
+            @if (platform.isElectron) {
+                <servers-sidebar></servers-sidebar>
+            }
             <router-outlet></router-outlet>
         </div>
     </div>
