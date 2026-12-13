@@ -84,7 +84,7 @@ ipcMain.handle('create-server', async (event, request: CreateServerRequest) => {
 
     const sender = new URL(frame.url);
 
-    if (sender.protocol !== 'file:' || sender.pathname !== frontend.pathname) {
+    if (sender.protocol !== 'ordox:' || sender.host !== 'app') {
         throw new Error('Invalid sender');
     }
 

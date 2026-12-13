@@ -1,4 +1,4 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()" )>
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
     <h1>Registration</h1>
 
     <div class="input-container">
@@ -9,6 +9,6 @@
         <label for="password">Password</label>
         <input type="password" id="password" placeholder="password" [formControl]="form.controls.password">
     </div>
-    <a href="/auth/login">or login into account</a>
+    <a routerLink="/auth/login">or login into account</a>
     <button type="submit"> Register </button>
 </form>

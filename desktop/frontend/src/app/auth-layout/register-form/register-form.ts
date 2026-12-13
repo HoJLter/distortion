@@ -3,10 +3,10 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { RegisterRequest } from '../../shared/data/dto-models/auth.models';
 import { AuthService } from '../../shared/services/auth/auth-service';
 import { authGuard } from '../../shared/services/auth/auth.guard';
-import { Router } from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 
 @Component({
-    imports: [ReactiveFormsModule],
+    imports: [ReactiveFormsModule, RouterLink],
     selector: 'register-form',
     styleUrl: './register-form.css',
     templateUrl: './register-form.html',

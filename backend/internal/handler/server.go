@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"github.com/go-chi/chi"
+	"github.com/go-chi/cors"
 )
 
 func SlogLoggingMiddleware(next http.Handler) http.Handler {
@@ -22,6 +23,15 @@ func SlogLoggingMiddleware(next http.Handler) http.Handler {
 
 func RunServer(cfg config.ServerConfig, h *routes.Handler) error {
 	rootRouter := chi.NewRouter()
+
+	rootRouter.Use(cors.Handler(cors.Options{
+		AllowedOrigins:   []string{"http://localhost:4200"},
+		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Accept", "Content-Type", "Authorization"},
+		AllowCredentials: true,
+		MaxAge:           300,
+	}))
+
 	rootRouter.Use(SlogLoggingMiddleware)
 
 	apiRouter := chi.NewRouter()

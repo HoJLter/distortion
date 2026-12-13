@@ -1,10 +1,9 @@
-import path from 'node:path'
-import {app, BrowserWindow} from 'electron'
+import { app, BrowserWindow, protocol, net } from 'electron';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+import './ipc';
 
-app.setName('ordox')
-
-import './ipc'
-
+app.setName('ordox');
 
 function createWindow() {
     const win = new BrowserWindow({
@@ -23,16 +22,53 @@ function createWindow() {
     })
 
     if (app.isPackaged) {
-        win.loadFile(
-            path.join(process.resourcesPath, 'frontend', 'index.html')
-        );
+        win.loadURL('ordox://app/');
     } else {
         win.loadURL('http://localhost:4200');
     }
-    // win.webContents.openDevTools();
+    win.webContents.openDevTools();
+}
+
+
+protocol.registerSchemesAsPrivileged([
+    {
+        scheme: 'ordox',
+        privileges: {
+            standard: true,
+            secure: true,
+            supportFetchAPI: true,
+            corsEnabled: true,
+        },
+    },
+]);
+
+function setupProtocol() {
+    const frontendDir = path.join(process.resourcesPath, 'frontend');
+
+    protocol.handle('ordox', (request) => {
+        const url = new URL(request.url);
+
+        if (url.host !== 'app') {
+            return new Response('Forbidden', { status: 403 });
+        }
+
+        const pathname = url.pathname === '/'
+            ? '/index.html'
+            : decodeURIComponent(url.pathname);
+
+        const filePath = path.resolve(frontendDir, '.' + pathname);
+        const relative = path.relative(frontendDir, filePath);
+
+        if (relative.startsWith('..') || path.isAbsolute(relative)) {
+            return new Response('Forbidden', { status: 403 });
+        }
+
+        return net.fetch(pathToFileURL(filePath).toString());
+    });
 }
 
 
 app.whenReady().then(() => {
+    setupProtocol()
     createWindow()
 })

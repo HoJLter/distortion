@@ -10,10 +10,10 @@ import { mockElectronAPI } from './mocks/electron-api.mock';
 // }
 
 async function main() {
-    if (isDevMode()) {
-        const { worker } = await import('./mocks/browser');
-        await worker.start();
-    }
+    // if (isDevMode()) {
+    //     const { worker } = await import('./mocks/browser');
+    //     await worker.start();
+    // }
 
     await bootstrapApplication(App, appConfig);
 }
