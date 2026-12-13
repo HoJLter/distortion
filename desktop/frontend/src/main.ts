@@ -10,7 +10,7 @@ import { mockElectronAPI } from './mocks/electron-api.mock';
 // }
 
 async function main() {
-    if (!isDevMode()) {
+    if (isDevMode()) {
         const { worker } = await import('./mocks/browser');
         await worker.start();
     }

@@ -27,7 +27,7 @@ export const routes: Routes = [
         component: SetupLayout,
         canMatch: [() => inject(PlatformService).isElectron],
         children: [
-            { path: '', redirectTo: 'join-server', pathMatch: 'full' },
+            { path: '', redirectTo: 'join', pathMatch: 'full' },
             { path: 'join', component: JoinServerForm },
             { path: 'create', component: CreateServerForm },
         ]
