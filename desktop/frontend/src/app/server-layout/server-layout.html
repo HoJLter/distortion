@@ -1,8 +1,8 @@
 <div class="container">
-    @if (serversManager.knownServers().length == 0){
+    @if (serversManager.knownServers().length == 0 && platform.isElectron){
         <welcome-message/>
     }
-    @else if(!serversManager.currentServer()){
+    @else if(!serversManager.currentServer() && platform.isElectron){
         <server-unselected/>
     }
     @else{

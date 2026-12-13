@@ -5,6 +5,7 @@ import { MembersSidebar } from './server-members/members-sidebar';
 import {ServersManager} from '../shared/services/presentation/servers-manager';
 import {ServerUnselected} from './empty-states/server-unselected/server-unselected';
 import {WelcomeMessage} from './empty-states/welcome-message/welcome-message';
+import {PlatformService} from '../shared/services/presentation/platform-service';
 
 @Component({
     imports: [ServerChat, ServerOverview, MembersSidebar, ServerUnselected, WelcomeMessage],
@@ -14,6 +15,7 @@ import {WelcomeMessage} from './empty-states/welcome-message/welcome-message';
 })
 export class ServerLayout {
     serversManager = inject(ServersManager);
+    platform = inject(PlatformService)
     channelsOpened = signal(false);
     membersOpened = signal(false);
 
