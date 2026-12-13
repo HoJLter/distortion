@@ -10,6 +10,7 @@ import {JoinServerForm} from './setup-layout/join-server-form/join-server-form';
 import {ServerUnselected} from './server-layout/empty-states/server-unselected/server-unselected';
 import {inject} from '@angular/core';
 import {PlatformService} from './shared/services/presentation/platform-service';
+import {ServerConnecting} from './shared/components/server-connecting/server-connecting';
 
 export const routes: Routes = [
     { path: 'server', component: ServerLayout, canActivate: [authGuard] },
@@ -31,6 +32,11 @@ export const routes: Routes = [
             { path: 'join', component: JoinServerForm },
             { path: 'create', component: CreateServerForm },
         ]
+    },
+    {
+        path: 'connecting',
+        component: ServerConnecting,
+        canMatch: [() => inject(PlatformService).isElectron],
     },
     { path: '**', redirectTo: 'server', pathMatch: 'full' },
 ];

@@ -45,9 +45,9 @@ export class ServerItem {
         return `hsl(${hash % 360}, ${saturation}%, ${lightness}%)`
     }
 
-    choose(){
-        this.serversManager.selectServer(this.server)
-        this.router.navigate(['/server'])
+    choose() {
+        this.serversManager.selectServer(this.server);
+        this.router.navigate(['/connecting']);
     }
 }
 
