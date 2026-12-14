@@ -1,0 +1,13 @@
+<main>
+    <div class="app-container">
+        @if (platform.isElectron) {
+            <status-bar></status-bar>
+        }
+        <div class="layout-container">
+            @if (platform.isElectron) {
+                <servers-sidebar></servers-sidebar>
+            }
+            <router-outlet></router-outlet>
+        </div>
+    </div>
+</main>

@@ -95,6 +95,8 @@ func (h Handler) register(w http.ResponseWriter, r *http.Request) {
 		Value:    sessionUID,
 		MaxAge:   0,
 		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteNoneMode,
 		Path:     "/",
 	}
 	http.SetCookie(w, &cookie)
@@ -145,6 +147,8 @@ func (h Handler) login(w http.ResponseWriter, r *http.Request) {
 		Value:    sessionUID,
 		MaxAge:   0,
 		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteNoneMode,
 		Path:     "/",
 	}
 	http.SetCookie(w, &cookie)
@@ -176,35 +180,6 @@ func (h Handler) me(w http.ResponseWriter, r *http.Request) {
 		slog.Error("response writing error")
 		w.WriteHeader(http.StatusInternalServerError)
 		return
-	}
-}
-
-func (h Handler) grafanaAuth(w http.ResponseWriter, r *http.Request) {
-	sessionUID, err := r.Cookie("session_uid")
-	if err != nil {
-		slog.Error("error while getting session uid")
-		w.WriteHeader(http.StatusUnauthorized)
-		return
-	}
-	userUID, err := h.redis.GetUserUidBySession(r.Context(), sessionUID.Value)
-	if err != nil {
-		slog.Error("error while getting user uid")
-		w.WriteHeader(http.StatusInternalServerError)
-		return
-	}
-	user, err := h.users.GetByUID(r.Context(), userUID)
-	if err != nil {
-		slog.Error("error while getting user")
-		w.WriteHeader(http.StatusInternalServerError)
-		return
-	}
-
-	if user.Role == repository.AdminRole {
-		w.Header().Set("X-AUTH-USER", user.Username)
-		w.WriteHeader(http.StatusOK)
-	} else {
-		slog.Warn("user forbidden", "role", user.Role)
-		w.WriteHeader(http.StatusForbidden)
 	}
 }
 
@@ -272,15 +247,6 @@ func SetupAuthRouter(r chi.Router, h *Handler) {
 
 		sub.Post("/logout", h.logout)
 		sub.Get("/me", h.me)
-	})
-
-	authRouter.Group(func(sub chi.Router) {
-		sub.Use(
-			h.AuthMiddleware,
-			h.AccessMiddleware(repository.AdminRole),
-		)
-
-		sub.Get("/grafana", h.grafanaAuth)
 	})
 
 	authRouter.Group(func(sub chi.Router) {

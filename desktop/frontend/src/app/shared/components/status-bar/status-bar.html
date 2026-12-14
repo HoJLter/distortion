@@ -1,0 +1,11 @@
+<div class="container">
+    <div class="title">
+        ordox - {{currentServer() ? currentServer()?.domain : 'choose.the.server'}}
+    </div>
+
+    <div class="controls">
+        <button id="hide" (click)="appManager.hide()">─</button>
+        <button id="minimize" (click)="appManager.minmax()">□</button>
+        <button id="close" (click)="appManager.close()">✕</button>
+    </div>
+</div>

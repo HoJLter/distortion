@@ -1,0 +1,11 @@
+
+.list-container {
+    display: flex;
+    flex-direction: column;
+
+    background-color: transparent;
+    border-radius: 20px;
+    padding: 30px 0 0 30px;
+
+    box-sizing: border-box;
+}

@@ -6,7 +6,6 @@ import (
 	"log/slog"
 	"net/http"
 	"server/internal/dto"
-	"server/internal/metrics"
 	"server/internal/repository"
 	"server/internal/ws"
 
@@ -19,7 +18,7 @@ const (
 	broadcastMessageType = "broadcastMessage"
 )
 
-func (h Handler) handleWs(w http.ResponseWriter, r *http.Request) {
+func (h Handler) handleTextWs(w http.ResponseWriter, r *http.Request) {
 	channel_uid := chi.URLParam(r, "channel_uid")
 
 	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{
@@ -35,11 +34,9 @@ func (h Handler) handleWs(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	client := ws.NewWsClient(ctx, conn, channel_uid)
+	client := ws.NewWsTextClient(ctx, conn, channel_uid)
 	h.hub.Subscribe <- client
 	defer func() { h.hub.Unsubscribe <- client }()
-	metrics.ActiveWsConnections.Inc()
-	defer metrics.ActiveWsConnections.Desc()
 
 	for {
 		_, data, err := conn.Read(ctx)
@@ -104,5 +101,5 @@ func SetupWsRouter(parentRouter chi.Router, h *Handler) {
 	wsRouter := chi.NewRouter()
 	parentRouter.Mount("/ws", wsRouter)
 
-	wsRouter.Get("/{channel_uid}", h.handleWs)
+	wsRouter.Get("/{channel_uid}", h.handleTextWs)
 }

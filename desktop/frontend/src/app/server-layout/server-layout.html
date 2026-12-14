@@ -1,0 +1,30 @@
+<div class="container">
+    @if (serversManager.knownServers().length == 0 && platform.isElectron){
+        <welcome-message/>
+    }
+    @else if(!serversManager.currentServer() && platform.isElectron){
+        <server-unselected/>
+    }
+    @else{
+        <aside class="channels-panel" [class.opened]="channelsOpened()">
+            <server-overview/>
+        </aside>
+
+        <main class="chat-panel">
+            <div class="mobile-header">
+                <button (click)="toggleChannels()">☰</button>
+                <button (click)="toggleMembers()">Участники</button>
+            </div>
+
+            <server-chat/>
+        </main>
+
+        <aside class="members-panel" [class.opened]="membersOpened()">
+            <server-members/>
+        </aside>
+
+        @if (channelsOpened() || membersOpened()) {
+            <div class="overlay" (click)="closePanels()"></div>
+        }
+    }
+</div>

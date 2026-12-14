@@ -1,0 +1,59 @@
+:host {
+    -webkit-app-region: drag;
+}
+
+.container{
+    height: 35px;
+    width: 100vw;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-left: 180px;
+
+    background-color: var(--color-surface0);
+    box-sizing: border-box;
+}
+
+.title{
+    color: var(--color-text-muted);
+    font-size: 14px;
+    text-align: center;
+    width:100%;
+}
+
+.controls{
+    display: flex;
+    flex-direction: row;
+    -webkit-app-region: no-drag;
+}
+
+#close:hover{
+    background-color: var(--color-error);
+}
+
+#minimize{
+    font-size: 20px;
+    padding-bottom: 5px;
+}
+
+#minimize:hover{
+    background-color: var(--color-surface1);
+}
+
+#hide:hover{
+    background-color: var(--color-surface1);
+}
+
+button{
+    border: none;
+    background: none;
+
+    cursor: pointer;
+
+    width: 35px;
+    height: 35px;
+    box-sizing: border-box;
+}

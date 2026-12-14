@@ -1,0 +1,13 @@
+<div class="sidebar">
+    <div class="servers-container">
+        @for (server of this.servers(); track server.domain){
+            <server-item
+                [server]="server"
+            />
+        }
+        <div class="add-server-button" (click)="dialog.open(AddServerModal)">
+            +
+        </div>
+    </div>
+
+</div>
