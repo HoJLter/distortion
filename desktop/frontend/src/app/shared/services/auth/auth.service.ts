@@ -1,7 +1,7 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { UserModel } from '../../data/models/user.models';
 import { catchError, map, Observable, of, switchMap, tap } from 'rxjs';
-import {ApiService} from "../transport/api-service";
+import {ApiService} from "../transport/api.service";
 import { LoginRequest, RegisterRequest } from '../../data/dto-models/auth.models';
 import {GetUserResponse} from '../../data/dto-models/user.models';
 

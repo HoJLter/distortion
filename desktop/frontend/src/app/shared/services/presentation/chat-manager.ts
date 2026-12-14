@@ -1,6 +1,6 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { MessageModel } from '../../data/models/message.models';
-import { ApiService } from '../transport/api-service';
+import { ApiService } from '../transport/api.service';
 import { GetMessageResponse, PostMessageRequest } from '../../data/dto-models/message.models';
 import { mapChannel, mapMessage } from '../../data/mappers';
 import { filter, finalize, map, Observable, tap } from 'rxjs';
@@ -8,7 +8,8 @@ import { MembersService } from './members-service';
 import { WebsocketService, WSMessageType } from '../transport/websocket-service';
 import { HttpClient } from '@angular/common/http';
 import { ChannelModel } from '../../data/models/channel.models';
-import { AuthService } from '../auth/auth-service';
+import { AuthService } from '../auth/auth.service';
+import { VoiceService } from './voice.service';
 
 
 @Service()
@@ -16,30 +17,35 @@ export class ChatManager {
     messages = signal<MessageModel[]>([]);
     isLoading = signal<boolean>(false);
 
-    selectedChannel = signal<ChannelModel | undefined>(undefined);
+    selectedTextChannel = signal<ChannelModel | undefined>(undefined);
+    selectedVoiceChannel = signal<ChannelModel | undefined>(undefined);
     channels = signal<ChannelModel[]>([]);
 
     authService: AuthService = inject(AuthService);
     websocketService = inject(WebsocketService);
     dbApi: ApiService = inject(ApiService);
+    voiceService = inject(VoiceService);
 
     updateChannels() {
-        console.log("update channels called");
-        this.dbApi.getChannels().pipe(
-            map((channels) => channels.map(mapChannel)),
-            map((channels) => channels.filter((channel) => channel.type == "text")),
-        ).subscribe((channels => {
-            console.log(channels)
-            this.channels.set(channels);
-        }))
+        console.log('update channels called');
+        this.dbApi
+            .getChannels()
+            .pipe(
+                map((channels) => channels.map(mapChannel)),
+                map((channels) => channels),
+            )
+            .subscribe((channels) => {
+                console.log(channels);
+                this.channels.set(channels);
+            });
     }
 
     selectTextChannel(channel: ChannelModel) {
         this.messages.set([]);
-        this.selectedChannel.set(channel);
+        this.selectedTextChannel.set(channel);
         this.loadMessages(channel.uid, 0, 50);
 
-        this.websocketService.changeChannel(channel.uid)
+        this.websocketService.changeChannel(channel.uid);
 
         this.websocketService
             .observe()
@@ -57,6 +63,19 @@ export class ChatManager {
                 console.log('Message acquired');
             });
     }
+    selectVoiceChannel(channel: ChannelModel) {
+        this.voiceService.disconnect();
+        this.selectedVoiceChannel.update(channel => {channel!.isActive = false;})
+        this.selectedVoiceChannel.set(channel);
+        if (channel.isActive) {
+            this.selectedVoiceChannel.set(channel);
+            this.voiceService.disconnect();
+        } else {
+            this.voiceService.connect(channel.uid).then((status) => {
+                if (status) channel.isActive = true;
+            });
+        }
+    }
 
     loadMessages(channelUID: string, offset: number, limit: number) {
         if (this.isLoading()) {
@@ -64,24 +83,25 @@ export class ChatManager {
         }
         this.isLoading.set(true);
 
-        this.dbApi.getMessages(channelUID, offset, limit)
+        this.dbApi
+            .getMessages(channelUID, offset, limit)
             .pipe(
-                map((dto => dto.map(mapMessage))),
-                finalize(() => this.isLoading.set(false))
+                map((dto) => dto.map(mapMessage)),
+                finalize(() => this.isLoading.set(false)),
             )
             .subscribe((newMessages: MessageModel[]) => {
-            this.messages.update((currentMessages) => [...newMessages, ...currentMessages] );
-        });
+                this.messages.update((currentMessages) => [...newMessages, ...currentMessages]);
+            });
     }
 
     // необходимо вебсокетом ловить и это получение сообщения
     sendMessage(message: string): void {
-        let currentUser = this.authService.currentUser()
+        let currentUser = this.authService.currentUser();
         let userUid = currentUser?.uid ? currentUser.uid : 'undefined';
 
-        const channel = this.selectedChannel()
+        const channel = this.selectedTextChannel();
         if (!channel) {
-            return
+            return;
         }
 
         let dtoMessage: PostMessageRequest = {

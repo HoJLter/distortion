@@ -1,7 +1,7 @@
 import { inject, Service, signal, Signal, WritableSignal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { UserModel } from '../../data/models/user.models';
-import { ApiService } from '../transport/api-service';
+import { ApiService } from '../transport/api.service';
 import { map } from 'rxjs';
 import { mapUser } from '../../data/mappers';
 

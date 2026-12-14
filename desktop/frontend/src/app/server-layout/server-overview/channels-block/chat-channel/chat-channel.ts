@@ -18,7 +18,7 @@ export class ChatChannel {
             this.chatManager.selectTextChannel(this.channel);
         }
         else {
-            // this.chatManager.selectedVoiceChannelUID.set(this.channel.uid);
+            this.chatManager.selectVoiceChannel(this.channel);
         }
     }
 }

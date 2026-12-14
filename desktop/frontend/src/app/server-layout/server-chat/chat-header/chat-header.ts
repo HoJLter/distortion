@@ -10,7 +10,7 @@ import { ChatManager } from '../../../shared/services/presentation/chat-manager'
 export class ChatHeader {
     chatManager = inject(ChatManager);
     header = computed((): string => {
-        const channel = this.chatManager.selectedChannel()
+        const channel = this.chatManager.selectedTextChannel()
 
         if (!channel) {
             return "undefined"

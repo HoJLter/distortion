@@ -3,7 +3,7 @@ import { CreateChannelModal } from '../../../shared/modal/settings-modal/channel
 import { MatDialog } from '@angular/material/dialog';
 import {SettingsModal} from "../../../shared/modal/settings-modal/settings-modal";
 import {Dialog} from "@angular/cdk/dialog";
-import { AuthService } from '../../../shared/services/auth/auth-service';
+import { AuthService } from '../../../shared/services/auth/auth.service';
 import { authGuard } from '../../../shared/services/auth/auth.guard';
 
 @Component({

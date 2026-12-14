@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { AuthService } from '../../shared/services/auth/auth-service';
+import { AuthService } from '../../shared/services/auth/auth.service';
 import {Router, RouterLink} from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LoginRequest, RegisterRequest } from '../../shared/data/dto-models/auth.models';

@@ -14,7 +14,7 @@ export class ChatInput {
     chatManager: ChatManager = inject(ChatManager);
     chatInput: FormControl = new FormControl();
     selectedChannel = computed((): string => {
-        const channel = this.chatManager.selectedChannel();
+        const channel = this.chatManager.selectedTextChannel();
         if (!channel) {
             return "choose-the-channel";
         }

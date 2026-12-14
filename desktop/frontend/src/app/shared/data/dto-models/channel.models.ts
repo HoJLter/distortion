@@ -4,6 +4,7 @@ export interface GetChannelResponse {
     channel_uid: string;
     channel_name: string;
     type: string;
+    isActive: boolean;
 }
 
 export interface CreateChannelRequest {

@@ -1,5 +1,5 @@
 import { Component, inject, signal, Signal } from '@angular/core';
-import { AuthService } from '../../services/auth/auth-service';
+import { AuthService } from '../../services/auth/auth.service';
 import { Router } from '@angular/router';
 import { DialogRef } from '@angular/cdk/dialog';
 

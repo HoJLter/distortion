@@ -1,5 +1,5 @@
 import { inject, Service, signal } from '@angular/core';
-import { ApiService } from './transport/api-service';
+import { ApiService } from './transport/api.service';
 import { map, Observable, tap } from 'rxjs';
 import { ChannelModel } from '../data/models/channel.models';
 import {

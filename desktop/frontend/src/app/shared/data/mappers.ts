@@ -36,6 +36,7 @@ export function mapChannel(dtoChannel: GetChannelResponse): ChannelModel {
         uid: dtoChannel.channel_uid,
         name: dtoChannel.channel_name,
         type: dtoChannel.type,
+        isActive: dtoChannel.isActive
     }
     console.log('channel mapping called');
     return channel;

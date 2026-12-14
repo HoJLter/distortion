@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import {provideRouter, withHashLocation} from '@angular/router';
 import { routes } from './app.routes';
-import { AuthService } from './shared/services/auth/auth-service';
+import { AuthService } from './shared/services/auth/auth.service';
 import {PlatformService} from './shared/services/presentation/platform-service';
 import {provideHttpClient, withInterceptors} from '@angular/common/http';
 

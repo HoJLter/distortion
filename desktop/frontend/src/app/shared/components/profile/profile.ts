@@ -1,9 +1,9 @@
 import { Component, inject, Input, signal } from '@angular/core';
-import { ApiService } from '../../services/transport/api-service';
+import { ApiService } from '../../services/transport/api.service';
 import { MatDialog } from '@angular/material/dialog';
 import { Dialog } from '@angular/cdk/dialog';
 import { ProfileModal } from '../../modal/profile-modal/profile-modal';
-import { AuthService } from '../../services/auth/auth-service';
+import { AuthService } from '../../services/auth/auth.service';
 import { authGuard } from '../../services/auth/auth.guard';
 
 @Component({
