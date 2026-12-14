@@ -5,26 +5,55 @@ import './ipc';
 
 app.setName('ordox');
 
-function createWindow() {
+
+async function createWindow() {
+
+    const splash = new BrowserWindow({
+        width: 320,
+        height: 350,
+        frame: false,
+        resizable: false,
+        center: true,
+        backgroundColor: '#202127',
+    });
+
+
+    await splash.loadFile(
+        path.join(app.getAppPath(), 'src/assets/splash.html')
+    );
+    const startTime = Date.now();
+    splash.show();
+
     const win = new BrowserWindow({
         width: 800,
         height: 600,
         backgroundColor: '#020617',
         darkTheme: true,
+        show: false,
         autoHideMenuBar: true,
         minHeight: 600,
         minWidth: 600,
         frame: false,
-        icon: path.join(__dirname, 'assets/icon.png'),
+        icon: path.join(__dirname, 'src/assets/icon.png'),
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
         },
     })
 
+    win.once('ready-to-show', () => {
+        const elapsed = Date.now() - startTime;
+        const delay = Math.max(0, 1500 - elapsed);
+
+        setTimeout(() => {
+            win.show();
+            splash.close();
+        }, delay);
+    })
+
     if (app.isPackaged) {
-        win.loadURL('ordox://app/');
+        await win.loadURL('ordox://app/');
     } else {
-        win.loadURL('http://localhost:4200');
+        await win.loadURL('http://localhost:4200');
     }
     win.webContents.openDevTools();
 }
@@ -68,7 +97,7 @@ function setupProtocol() {
 }
 
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
     setupProtocol()
-    createWindow()
+    await createWindow()
 })

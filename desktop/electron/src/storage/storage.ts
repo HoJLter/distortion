@@ -54,7 +54,8 @@ async function configRemoveServer(target: ServerModel) {
     }
 
     config.servers = config.servers.filter(
-        server => server.domain !== target.domain
+        server => server.domain !== target.domain ||
+            server.port !== target.port
     );
 
     await saveConfig(config)

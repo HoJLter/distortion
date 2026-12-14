@@ -63,13 +63,21 @@ export class ServersManager {
         })
     }
 
-    removeServer(target: ServerModel){
-        window.electronAPI.removeServer(target).then(() => {
-            this.knownServers.set(
-                this.knownServers().filter((server) => server !== target)
-            )
-        }).catch((err) => {
-            console.error(err)
-        })
+    async removeServer(target: ServerModel) {
+        await window.electronAPI.removeServer(target);
+
+        const matches = (server: ServerModel) =>
+            server.domain === target.domain &&
+            server.port === target.port;
+
+        this.knownServers.update(servers =>
+            servers.filter(server => !matches(server))
+        );
+
+        const current = this.currentServer();
+
+        if (current && matches(current)) {
+            this.currentServer.set(null);
+        }
     }
 }

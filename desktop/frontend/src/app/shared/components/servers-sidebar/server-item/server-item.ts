@@ -2,9 +2,14 @@ import {Component, inject, Input} from '@angular/core';
 import {Router} from '@angular/router';
 import {ServersManager} from '../../../services/presentation/servers-manager';
 import {ServerModel} from '../../../data/models/desktop-app.models';
+import {CdkContextMenuTrigger, CdkMenu, CdkMenuItem} from '@angular/cdk/menu';
 
 @Component({
-    imports: [],
+    imports: [
+        CdkContextMenuTrigger,
+        CdkMenuItem,
+        CdkMenu
+    ],
     selector: 'server-item',
     styleUrl: './server-item.css',
     templateUrl: './server-item.html',
@@ -48,6 +53,10 @@ export class ServerItem {
     choose() {
         this.serversManager.selectServer(this.server);
         this.router.navigate(['/connecting']);
+    }
+
+    remove() {
+        this.serversManager.removeServer(this.server);
     }
 }
 
