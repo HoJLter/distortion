@@ -32,7 +32,7 @@ export class ChatManager {
             .getChannels()
             .pipe(
                 map((channels) => channels.map(mapChannel)),
-                map((channels) => channels),
+                map((channels) => channels.map(channel => channel)),
             )
             .subscribe((channels) => {
                 console.log(channels);
@@ -41,8 +41,14 @@ export class ChatManager {
     }
 
     selectTextChannel(channel: ChannelModel) {
+        this.selectedTextChannel.update(ch => {
+            if (ch != null)
+                ch.isActive = false;
+            return ch;
+        });
         this.messages.set([]);
         this.selectedTextChannel.set(channel);
+        channel.isActive = true;
         this.loadMessages(channel.uid, 0, 50);
 
         this.websocketService.changeChannel(channel.uid);
@@ -65,16 +71,18 @@ export class ChatManager {
     }
     selectVoiceChannel(channel: ChannelModel) {
         this.voiceService.disconnect();
-        this.selectedVoiceChannel.update(channel => {channel!.isActive = false;})
-        this.selectedVoiceChannel.set(channel);
-        if (channel.isActive) {
-            this.selectedVoiceChannel.set(channel);
-            this.voiceService.disconnect();
-        } else {
-            this.voiceService.connect(channel.uid).then((status) => {
-                if (status) channel.isActive = true;
-            });
-        }
+        this.selectedVoiceChannel.update(channel => {
+            if (channel != null)
+                channel.isActive = false;
+            return channel;
+        })
+
+        this.voiceService.connect(channel.uid).then((status) => {
+            if (status) {
+                channel.isActive = true;
+                this.selectedVoiceChannel.set(channel);
+            }
+        });
     }
 
     loadMessages(channelUID: string, offset: number, limit: number) {

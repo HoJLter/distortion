@@ -10,7 +10,6 @@ import {ChannelModel} from '../../../../shared/data/models/channel.models';
 })
 export class ChatChannel {
     @Input({ required: true }) channel!: ChannelModel;
-
     chatManager: ChatManager = inject(ChatManager);
 
     selectChannel(){
