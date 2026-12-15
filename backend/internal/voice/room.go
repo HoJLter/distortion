@@ -63,6 +63,7 @@ func (r *Room) addPeer(newbieUID string, newbie *Peer) bool {
 }
 
 func (r *Room) removePeer(killingPeerUID string) {
+	slog.Debug("Room.removePeer called", "user_uid", killingPeerUID)
 	r.mu.Lock()
 
 	peerToKill, ok := r.peers[killingPeerUID]

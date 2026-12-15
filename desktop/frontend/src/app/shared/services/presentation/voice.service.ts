@@ -40,11 +40,13 @@ export class VoiceService {
         };
         try {
             await this.signaling.connect();
+            console.log('Signaling OK');
 
             this.microphone = await navigator.mediaDevices.getUserMedia({audio: true});
             for (let track of this.microphone.getTracks()) {
                 conn.addTrack(track);
             }
+            console.log('Microphone OK');
 
             this.signalingSubscription = this.signaling.messages.subscribe(async (message) => {
                 console.log('Voice signaling message:', message.type);
@@ -99,19 +101,26 @@ export class VoiceService {
             });
 
             const offer = await conn.createOffer();
+            console.log('Offer OK');
+
             await conn.setLocalDescription(offer);
+            console.log('Local description OK');
+
             await this.waitForICE(conn);
+            console.log('ICE gathering OK');
 
 
             this.signaling.sendMessage({
                 type: 'voiceJoin',
                 payload: {
                     channel_uid: channelUID,
-                    sdp: conn.localDescription!
-                }
+                    sdp: conn.localDescription!,
+                },
             });
             return true;
         } catch (error) {
+            console.error('Voice connection failed:', error);
+            this.disconnect();
             return false;
         }
 

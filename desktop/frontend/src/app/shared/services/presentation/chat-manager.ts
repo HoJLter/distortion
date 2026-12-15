@@ -73,6 +73,11 @@ export class ChatManager {
         });
     }
 
+    leaveVoiceChannel() {
+        this.voiceService.disconnect();
+        this.selectedVoiceChannel.set(undefined);
+    }
+
     loadMessages(channelUID: string, offset: number, limit: number) {
         if (this.isLoading()) {
             return;

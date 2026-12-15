@@ -9,9 +9,8 @@ import { ChatManager } from '../../services/presentation/chat-manager';
 })
 export class VoiceChat {
     chatManager = inject(ChatManager);
-    voiceChat = this.chatManager.selectedVoiceChannel();
 
     leave() {
-        this.chatManager.selectedVoiceChannel.set(undefined);
+        this.chatManager.leaveVoiceChannel()
     }
 }
