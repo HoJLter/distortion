@@ -9,6 +9,6 @@
 }
 
 .container:hover{
-    background-color: var(--color-surface0);
-    outline: 2px dashed var(--color-surface1);
+    background-color: var(--color-surface2);
+    /*outline: 2px dashed var(--color-surface1);*/
 }
