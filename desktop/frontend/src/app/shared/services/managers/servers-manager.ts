@@ -1,6 +1,6 @@
 import {computed, inject, Service, signal} from '@angular/core';
 import {ServerModel} from '../../data/models/desktop-app.models';
-import {PlatformService} from './platform-service';
+import { PlatformService } from '../data-owners/platform-service';
 
 @Service()
 export class ServersManager {

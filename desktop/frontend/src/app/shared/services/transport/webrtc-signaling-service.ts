@@ -1,7 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { WSMessage } from '../../data/dto-models/websocket.models';
 import { Subject } from 'rxjs';
-import { ServersManager } from '../presentation/servers-manager';
+import { ServersManager } from '../managers/servers-manager';
 
 @Service()
 export class WebrtcSignalingService {

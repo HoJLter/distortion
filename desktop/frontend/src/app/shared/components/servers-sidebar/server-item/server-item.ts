@@ -1,6 +1,6 @@
 import {Component, inject, Input} from '@angular/core';
 import {Router} from '@angular/router';
-import {ServersManager} from '../../../services/presentation/servers-manager';
+import {ServersManager} from '../../../services/managers/servers-manager';
 import {ServerModel} from '../../../data/models/desktop-app.models';
 import {CdkContextMenuTrigger, CdkMenu, CdkMenuItem} from '@angular/cdk/menu';
 

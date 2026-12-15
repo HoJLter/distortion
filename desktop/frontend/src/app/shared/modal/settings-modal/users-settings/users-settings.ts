@@ -1,9 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
-import { ServerSettingsService } from '../../../services/server-settings-service';
-import { MatDialog } from '@angular/material/dialog';
 import { Dialog } from '@angular/cdk/dialog';
-import { UserModel } from '../../../data/models/user.models';
 import { AssuranceModal } from '../../assurance-modal/assurance-modal';
+import { UsersService } from '../../../services/data-owners/users-service';
+import { filter, switchMap } from 'rxjs';
 
 @Component({
     imports: [],
@@ -12,54 +11,44 @@ import { AssuranceModal } from '../../assurance-modal/assurance-modal';
     templateUrl: './users-settings.html',
 })
 export class UsersSettings {
-    settingsService = inject(ServerSettingsService);
-    dialog = inject(Dialog);
+    private readonly usersService = inject(UsersService);
+    private readonly dialog = inject(Dialog);
 
-    users = signal<UserModel[]>([]);
-
-    constructor() {
-        this.getUsers();
-    }
-
-    getUsers() {
-        this.settingsService.getUsers().subscribe((result) => {
-            console.log('getUsers called from settings', result);
-            this.users.set(result);
-        });
-    }
+    readonly users = this.usersService.users;
 
     banUserReq(uid: string) {
-        let ref = this.dialog.open(AssuranceModal, {
+        const ref = this.dialog.open(AssuranceModal, {
             data: {
                 title: 'Ban user',
-                description: 'Are you sure wanna ban this user?',
+                description: 'Are you sure you want to ban this user?',
             },
         });
 
-        ref.closed.subscribe((result) => {
-            if (result) {
-                this.settingsService.banUser(uid).subscribe((result) => {
-                    console.log("User successfully banned", result);
-                    this.getUsers();
-                });
-            }
-        })
+        ref.closed
+            .pipe(
+                filter((result) => result === true),
+                switchMap(() => this.usersService.banUser(uid)),
+            )
+            .subscribe({
+                error: (err) => console.error(err),
+            });
     }
 
     pardonUserReq(uid: string) {
-        let ref = this.dialog.open(AssuranceModal, {
+        const ref = this.dialog.open(AssuranceModal, {
             data: {
-                title: 'Pardon user',
-                description: 'Are you sure wanna pardon this user?',
+                title: 'Unban user',
+                description: 'Are you sure you want to unban this user?',
             },
         });
-        ref.closed.subscribe((result) => {
-            if (result) {
-                this.settingsService.pardonUser(uid).subscribe((result) => {
-                    console.log("User successfully unbanned", result);
-                    this.getUsers();
-                });
-            }
-        })
+
+        ref.closed
+            .pipe(
+                filter((result) => result === true),
+                switchMap(() => this.usersService.pardonUser(uid)),
+            )
+            .subscribe({
+                error: (err) => console.error(err),
+            });
     }
 }

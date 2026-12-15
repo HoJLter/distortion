@@ -1,4 +1,4 @@
-@for (channel of chatManager.channels(); track channel.uid){
+@for (channel of channelsService.channels(); track channel.uid){
     <chat-channel
         [channel]="channel"
     />

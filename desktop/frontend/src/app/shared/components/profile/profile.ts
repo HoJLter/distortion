@@ -5,7 +5,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { ProfileModal } from '../../modal/profile-modal/profile-modal';
 import { AuthService } from '../../services/auth/auth.service';
 import { authGuard } from '../../services/auth/auth.guard';
-import { ChatManager } from '../../services/presentation/chat-manager';
+import { ChatManager } from '../../services/managers/chat-manager';
 
 @Component({
     imports: [],

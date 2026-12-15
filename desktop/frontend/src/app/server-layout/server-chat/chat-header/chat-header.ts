@@ -1,5 +1,5 @@
 import { Component, computed, inject, Input, signal } from '@angular/core';
-import { ChatManager } from '../../../shared/services/presentation/chat-manager';
+import { ChatManager } from '../../../shared/services/managers/chat-manager';
 
 @Component({
     imports: [],

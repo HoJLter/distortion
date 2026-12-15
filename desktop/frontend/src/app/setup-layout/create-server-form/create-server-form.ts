@@ -1,6 +1,6 @@
 import {Component, inject} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import {ServersManager} from '../../shared/services/presentation/servers-manager';
+import {ServersManager} from '../../shared/services/managers/servers-manager';
 
 @Component({
     imports: [ReactiveFormsModule],

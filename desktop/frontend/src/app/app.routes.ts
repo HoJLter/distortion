@@ -8,10 +8,10 @@ import {SetupLayout} from './setup-layout/setup-layout';
 import {CreateServerForm} from './setup-layout/create-server-form/create-server-form';
 import {JoinServerForm} from './setup-layout/join-server-form/join-server-form';
 import {inject} from '@angular/core';
-import {PlatformService} from './shared/services/presentation/platform-service';
 import {ServerConnecting} from './shared/components/server-connecting/server-connecting';
 import { WelcomeMessage } from './states/welcome-message/welcome-message';
 import { ServerUnselected } from './states/server-unselected/server-unselected';
+import { PlatformService } from './shared/services/data-owners/platform-service';
 
 export const routes: Routes = [
     { path: 'server', component: ServerLayout, canActivate: [serverGuard, authGuard] },

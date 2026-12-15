@@ -1,7 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { ChatManager } from '../../../shared/services/presentation/chat-manager';
+import { ChatManager } from '../../../shared/services/managers/chat-manager';
 import { ChatChannel } from './chat-channel/chat-channel';
-import {VoiceService} from '../../../shared/services/presentation/voice.service';
+import {VoiceManager} from '../../../shared/services/managers/voiceManager';
+import { ChannelsService } from '../../../shared/services/data-owners/channels-service';
 
 @Component({
     imports: [ChatChannel],
@@ -10,10 +11,5 @@ import {VoiceService} from '../../../shared/services/presentation/voice.service'
     templateUrl: './channels-block.html',
 })
 export class ChannelsBlock {
-    chatManager = inject(ChatManager);
-
-    constructor() {
-        this.chatManager.updateChannels()
-    }
-
+    channelsService = inject(ChannelsService);
 }

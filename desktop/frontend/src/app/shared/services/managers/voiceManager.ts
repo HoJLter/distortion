@@ -4,7 +4,7 @@ import {WSMessage} from '../../data/dto-models/websocket.models';
 import {Subscription} from 'rxjs';
 
 @Service()
-export class VoiceService {
+export class VoiceManager {
     private conn: RTCPeerConnection | null = null;
     private signaling = inject(WebrtcSignalingService);
     private microphone: MediaStream | null = null;

@@ -2,8 +2,9 @@ import {Component, inject, signal} from '@angular/core';
 import { ServerChat } from './server-chat/server-chat';
 import { ServerOverview } from './server-overview/server-overview';
 import { MembersSidebar } from './server-members/members-sidebar';
-import {ServersManager} from '../shared/services/presentation/servers-manager';
-import {PlatformService} from '../shared/services/presentation/platform-service';
+import {ServersManager} from '../shared/services/managers/servers-manager';
+import { PlatformService } from '../shared/services/data-owners/platform-service';
+import { UsersService } from '../shared/services/data-owners/users-service';
 
 @Component({
     imports: [ServerChat, ServerOverview, MembersSidebar],
@@ -12,8 +13,7 @@ import {PlatformService} from '../shared/services/presentation/platform-service'
     templateUrl: './server-layout.html',
 })
 export class ServerLayout {
-    serversManager = inject(ServersManager);
-    platform = inject(PlatformService)
+    usersService = inject(UsersService);
     channelsOpened = signal(false);
     membersOpened = signal(false);
 
@@ -30,5 +30,9 @@ export class ServerLayout {
     closePanels() {
         this.channelsOpened.set(false);
         this.membersOpened.set(false);
+    }
+
+    ngOnInit() {
+        this.usersService.updateUsers().subscribe()
     }
 }

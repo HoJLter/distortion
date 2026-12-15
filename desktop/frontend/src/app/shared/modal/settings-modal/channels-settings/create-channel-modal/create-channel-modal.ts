@@ -1,9 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import {ServerSettingsService} from "../../../../services/server-settings-service";
-import {MatDialogRef} from "@angular/material/dialog";
 import {DialogRef} from "@angular/cdk/dialog";
 import {CreateChannelRequest} from "../../../../data/dto-models/channel.models";
+import { ChannelsService } from '../../../../services/data-owners/channels-service';
 
 @Component({
     imports: [ReactiveFormsModule],
@@ -16,7 +15,7 @@ export class CreateChannelModal {
         channel_name: new FormControl('', [Validators.required]),
         channel_type: new FormControl('', [Validators.required]),
     });
-    settingsService: ServerSettingsService = inject(ServerSettingsService);
+    channelsService = inject(ChannelsService);
     dialogRef = inject(DialogRef);
 
     onSubmit() {
@@ -24,7 +23,7 @@ export class CreateChannelModal {
             channel_name: this.form.controls['channel_name'].value,
             type: this.form.controls['channel_type'].value,
         }
-        this.settingsService.createChannel(request).subscribe((response) => {
+        this.channelsService.createChannel(request).subscribe((response) => {
             console.log("Channel has been created", response);
             this.dialogRef.close(true);
         });

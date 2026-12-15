@@ -14,7 +14,7 @@ import {
     GetServerSettingsResponse,
     UpdateServerSettingsRequest,
 } from '../../data/dto-models/settings.dto';
-import { ServersManager } from '../presentation/servers-manager';
+import { ServersManager } from '../managers/servers-manager';
 
 @Service()
 export class ApiService {

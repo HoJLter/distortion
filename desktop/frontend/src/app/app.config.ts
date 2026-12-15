@@ -7,9 +7,9 @@ import {
 import {provideRouter, withHashLocation} from '@angular/router';
 import { routes } from './app.routes';
 import { AuthService } from './shared/services/auth/auth.service';
-import {PlatformService} from './shared/services/presentation/platform-service';
 import {provideHttpClient, withInterceptors} from '@angular/common/http';
-import { ServersManager } from './shared/services/presentation/servers-manager';
+import { ServersManager } from './shared/services/managers/servers-manager';
+import { PlatformService } from './shared/services/data-owners/platform-service';
 
 export const appConfig: ApplicationConfig = {
     providers: [

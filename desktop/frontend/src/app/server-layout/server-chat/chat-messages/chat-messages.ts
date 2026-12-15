@@ -8,7 +8,7 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { ChatManager } from '../../../shared/services/presentation/chat-manager';
+import { ChatManager } from '../../../shared/services/managers/chat-manager';
 import { Message } from '../../../shared/components/message/message';
 
 @Component({

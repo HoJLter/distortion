@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import {FormsModule} from "@angular/forms";
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { ServerSettingsService } from '../../services/server-settings-service';
 
 export interface AssuranceModalParams {
     title:string;

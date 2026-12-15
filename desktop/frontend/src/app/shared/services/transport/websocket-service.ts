@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { PostMessageRequest } from '../../data/dto-models/message.models';
 import { webSocket } from 'rxjs/webSocket';
 import { WSMessage } from '../../data/dto-models/websocket.models';
-import { ServersManager } from '../presentation/servers-manager';
+import { ServersManager } from '../managers/servers-manager';
 
 export namespace WSMessageType {
     export const broadcastMessage = "broadcastMessage";

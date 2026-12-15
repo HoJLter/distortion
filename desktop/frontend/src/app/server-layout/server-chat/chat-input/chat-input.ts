@@ -1,8 +1,6 @@
 import { Component, computed, EventEmitter, inject, Output } from '@angular/core';
-import { ChatManager } from '../../../shared/services/presentation/chat-manager';
+import { ChatManager } from '../../../shared/services/managers/chat-manager';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MembersService } from '../../../shared/services/presentation/members-service';
-import {PostMessageRequest} from '../../../shared/data/dto-models/message.models';
 
 @Component({
     imports: [ReactiveFormsModule],

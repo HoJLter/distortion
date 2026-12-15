@@ -1,44 +1,29 @@
-import { computed, effect, inject, Service, signal } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { MessageModel } from '../../data/models/message.models';
 import { ApiService } from '../transport/api.service';
 import { GetMessageResponse, PostMessageRequest } from '../../data/dto-models/message.models';
-import { mapChannel, mapMessage } from '../../data/mappers';
+import { mapMessage } from '../../data/mappers';
 import { filter, finalize, map, Observable, tap } from 'rxjs';
-import { MembersService } from './members-service';
 import { WebsocketService, WSMessageType } from '../transport/websocket-service';
-import { HttpClient } from '@angular/common/http';
 import { ChannelModel } from '../../data/models/channel.models';
 import { AuthService } from '../auth/auth.service';
-import { VoiceService } from './voice.service';
+import { VoiceManager } from './voiceManager';
+import { ChannelsService } from '../data-owners/channels-service';
 
 
 @Service()
 export class ChatManager {
-    messages = signal<MessageModel[]>([]);
-    isLoading = signal<boolean>(false);
-
     selectedTextChannel = signal<ChannelModel | undefined>(undefined);
     selectedVoiceChannel = signal<ChannelModel | undefined>(undefined);
-    channels = signal<ChannelModel[]>([]);
+
+    messages = signal<MessageModel[]>([]);
+
+    isLoading = signal<boolean>(false);
 
     authService: AuthService = inject(AuthService);
     websocketService = inject(WebsocketService);
     dbApi: ApiService = inject(ApiService);
-    voiceService = inject(VoiceService);
-
-    updateChannels() {
-        console.log('update channels called');
-        this.dbApi
-            .getChannels()
-            .pipe(
-                map((channels) => channels.map(mapChannel)),
-                map((channels) => channels.map(channel => channel)),
-            )
-            .subscribe((channels) => {
-                console.log(channels);
-                this.channels.set(channels);
-            });
-    }
+    voiceService = inject(VoiceManager);
 
     selectTextChannel(channel: ChannelModel) {
         this.messages.set([]);

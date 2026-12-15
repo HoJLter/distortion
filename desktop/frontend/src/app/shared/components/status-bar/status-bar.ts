@@ -1,6 +1,6 @@
 import {Component, inject} from '@angular/core';
-import {ServersManager} from '../../services/presentation/servers-manager';
-import {AppManager} from '../../services/presentation/app-manager';
+import {ServersManager} from '../../services/managers/servers-manager';
+import {AppManager} from '../../services/managers/app-manager';
 
 @Component({
     imports: [],

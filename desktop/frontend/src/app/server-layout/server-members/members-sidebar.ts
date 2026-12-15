@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, Input } from '@angular/core';
 import { MemberGroup } from './member-group/member-group';
 import { UserGroupModel } from '../../shared/data/models/user.models';
-import {MembersService} from '../../shared/services/presentation/members-service';
+import { UsersService } from '../../shared/services/data-owners/users-service';
 
 
 @Component({
@@ -11,12 +11,12 @@ import {MembersService} from '../../shared/services/presentation/members-service
     templateUrl: './members-sidebar.html',
 })
 export class MembersSidebar {
-    userService: MembersService = inject(MembersService);
+    userService = inject(UsersService);
 
     groups = computed<UserGroupModel[]>(() => [
         {
             name: "Users",
-            users: this.userService.users()
+            users: this.userService.users().filter((user) => !user.isBanned)
         }
     ])
 
