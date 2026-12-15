@@ -12,7 +12,12 @@ export class VoiceService {
     private signalingSubscription: Subscription | null = null;
 
     async connect(channelUID: string) {
-        const conn = new RTCPeerConnection();
+        const conn = new RTCPeerConnection({
+            iceServers: [
+                { urls: "stun:stun.cloudflare.com:3478" },
+                { urls: "stun:stun.l.google.com:19302" }
+            ]
+        });
         this.conn = conn;
 
         conn.ontrack = (event) => {

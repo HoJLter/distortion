@@ -18,7 +18,16 @@ type HandleSdpOfferParams struct {
 }
 
 func ServiceVoiceJoin(params *HandleSdpOfferParams) (*webrtc.SessionDescription, *Peer, error) {
-	peer, err := params.API.NewPeerConnection(webrtc.Configuration{})
+	peer, err := params.API.NewPeerConnection(webrtc.Configuration{
+		ICEServers: []webrtc.ICEServer{
+			{
+				URLs: []string{
+					"stun:stun.cloudflare.com:3478",
+					"stun:stun.l.google.com:19302",
+				},
+			},
+		},
+	})
 	if err != nil {
 		return nil, nil, fmt.Errorf("webrtc.NewPeerConnection error: %v", err)
 	}
