@@ -5,6 +5,7 @@ import { MembersSidebar } from './server-members/members-sidebar';
 import {ServersManager} from '../shared/services/managers/servers-manager';
 import { PlatformService } from '../shared/services/data-owners/platform-service';
 import { UsersService } from '../shared/services/data-owners/users-service';
+import { ChannelsService } from '../shared/services/data-owners/channels-service';
 
 @Component({
     imports: [ServerChat, ServerOverview, MembersSidebar],
@@ -14,6 +15,8 @@ import { UsersService } from '../shared/services/data-owners/users-service';
 })
 export class ServerLayout {
     usersService = inject(UsersService);
+    channelsService = inject(ChannelsService);
+
     channelsOpened = signal(false);
     membersOpened = signal(false);
 
@@ -33,6 +36,7 @@ export class ServerLayout {
     }
 
     ngOnInit() {
-        this.usersService.updateUsers().subscribe()
+        this.usersService.updateUsers().subscribe();
+        this.channelsService.updateChannels().subscribe();
     }
 }
