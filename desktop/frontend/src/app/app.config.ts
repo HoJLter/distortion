@@ -9,32 +9,31 @@ import { routes } from './app.routes';
 import { AuthService } from './shared/services/auth/auth.service';
 import {PlatformService} from './shared/services/presentation/platform-service';
 import {provideHttpClient, withInterceptors} from '@angular/common/http';
+import { ServersManager } from './shared/services/presentation/servers-manager';
 
 export const appConfig: ApplicationConfig = {
     providers: [
         provideHttpClient(
             withInterceptors([
                 (req, next) => {
-                    return next(req.clone({
-                        withCredentials: true
-                    }))
-                }
-            ])
+                    return next(
+                        req.clone({
+                            withCredentials: true,
+                        }),
+                    );
+                },
+            ]),
         ),
         provideBrowserGlobalErrorListeners(),
-        provideRouter(
-            routes,
-            ...(window.electronAPI ? [withHashLocation()] : [])
-        ),
+        provideRouter(routes, ...(window.electronAPI ? [withHashLocation()] : [])),
         provideAppInitializer(() => {
             const platform = inject(PlatformService);
-            const authService = inject(AuthService);
 
             if (platform.isBrowser) {
-                return authService.restoreSession();
+                return inject(AuthService).restoreSession();
             }
 
-            return;
+            return inject(ServersManager).updateServers();
         }),
     ],
 };

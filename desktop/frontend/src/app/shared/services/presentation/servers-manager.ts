@@ -47,12 +47,9 @@ export class ServersManager {
         }
     }
 
-    updateServers(){
-        window.electronAPI.getConfig().then((config) => {
-            this.knownServers.set(config.servers)
-        }).catch((err) => {
-            console.error(err)
-        })
+    async updateServers(): Promise<void> {
+        const config = await window.electronAPI.getConfig();
+        this.knownServers.set(config.servers);
     }
 
     addServer(server: ServerModel){

@@ -1,5 +1,5 @@
 import {Component, inject} from '@angular/core';
-import {VoiceService} from '../../../shared/services/presentation/voice.service';
+import { VoiceService } from '../../shared/services/presentation/voice.service';
 
 @Component({
     imports: [],
@@ -8,5 +8,4 @@ import {VoiceService} from '../../../shared/services/presentation/voice.service'
     templateUrl: './server-unselected.html',
 })
 export class ServerUnselected {
-    voiceService = inject(VoiceService);
 }
