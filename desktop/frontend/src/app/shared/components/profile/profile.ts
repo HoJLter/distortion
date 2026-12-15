@@ -5,6 +5,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { ProfileModal } from '../../modal/profile-modal/profile-modal';
 import { AuthService } from '../../services/auth/auth.service';
 import { authGuard } from '../../services/auth/auth.guard';
+import { ChatManager } from '../../services/presentation/chat-manager';
 
 @Component({
     imports: [],
@@ -21,7 +22,6 @@ export class Profile {
         let username = this.authService.currentUser()?.username;
         this.username.set(username? username : "undefined" );
     }
-
 
     protected readonly ProfileModal = ProfileModal;
 }

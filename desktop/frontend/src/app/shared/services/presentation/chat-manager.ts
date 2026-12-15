@@ -41,14 +41,8 @@ export class ChatManager {
     }
 
     selectTextChannel(channel: ChannelModel) {
-        this.selectedTextChannel.update(ch => {
-            if (ch != null)
-                ch.isActive = false;
-            return ch;
-        });
         this.messages.set([]);
         this.selectedTextChannel.set(channel);
-        channel.isActive = true;
         this.loadMessages(channel.uid, 0, 50);
 
         this.websocketService.changeChannel(channel.uid);
@@ -71,15 +65,9 @@ export class ChatManager {
     }
     selectVoiceChannel(channel: ChannelModel) {
         this.voiceService.disconnect();
-        this.selectedVoiceChannel.update(channel => {
-            if (channel != null)
-                channel.isActive = false;
-            return channel;
-        })
 
         this.voiceService.connect(channel.uid).then((status) => {
             if (status) {
-                channel.isActive = true;
                 this.selectedVoiceChannel.set(channel);
             }
         });
