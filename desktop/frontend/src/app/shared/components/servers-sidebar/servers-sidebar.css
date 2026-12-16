@@ -1,51 +1,41 @@
 .sidebar {
-    box-sizing: border-box;
-    width: var(--server-sidebar-width);
+    width: var(--server-rail-width);
     height: 100%;
-    padding: 50px 0 0 0;
-
-    flex-shrink: 0;
-
-    background-color: var(--color-surface0);
-
-    border:var(--border-width) var(--border-type) var(--color-border);
-    border-bottom-width: 0;
-    border-top-width: 0;
-    border-left-width: 0;
-
-    overflow-y: auto;
-    scroll-behavior: smooth;
+    overflow: auto;
+    padding: 0 0 0 12px;
+    scrollbar-width: thin;
 }
-
-.servers-container{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    padding: 20px 0 -20px 0;
-
-    gap: var(--server-nav-gap);
+.servers-container {
+    display: grid;
+    gap: 12px;
+    padding: 16px 2px;
 }
-
-
-.add-server-button{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background-color: var(--color-surface1);
-
-    width: var(--server-nav-size);
-    height: var(--server-nav-size);
-
-    border-radius: 10px;
-
+.add-server-button {
+    position: relative;
     cursor: pointer;
-    font-size: 20pt;
-
-    -webkit-user-select: none
+    width: 48px;
+    height: 48px;
+    color: white;
+    border: 1px dashed #ffffffa6;
+    border-radius: 50%;
+    font-size: 0;
+    transition: var(--feedback);
 }
-
-.add-server-button:hover{
-    background-color: var(--color-surface2);
+.add-server-button::before,
+.add-server-button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 16px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+}
+.add-server-button::after {
+    transform: rotate(90deg);
+}
+.add-server-button:hover {
+    background: var(--highlight);
+    color: var(--accent);
 }

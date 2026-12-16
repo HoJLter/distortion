@@ -1,14 +1,15 @@
-
 .list-container {
+    padding: 0 16px 16px;
+}
+.list-container > div {
+    height: var(--header);
     display: flex;
-    flex-direction: column;
-
-    background-color: transparent;
-    border-radius: 20px;
-    padding: 30px 0 0 30px;
-
-    box-sizing: border-box;
-    overflow-y: auto;
-    min-height: 0;
-    height: 100%;
+    align-items: center;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--muted);
+    border-bottom: var(--line);
+    margin-bottom: 12px;
 }

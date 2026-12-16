@@ -1,33 +1,33 @@
-:host{
+:host {
     display: block;
-    width: 100%;
 }
-
-.avatar{
-    width: 40px;
-    height:40px;
-    border-radius: 10px;
-
-    background-color: var(--color-surface2);
-    margin-right: 10px;
+.container {
+    position: relative;
+    padding: 7px var(--gutter) 7px calc(var(--gutter) + 50px);
+    overflow-wrap: anywhere;
 }
-
-.container{
-    display: block;
-    border-radius: 10px;
-    padding: 10px
+.avatar {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 7px;
+    width: 38px;
 }
-
-.message{
-    font-size: 14px;
-    padding-left: 50px
+.user {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0 0 4px 12px;
 }
-
-.user{
-    display: flex;
-    flex-direction: row;
+.message {
+    white-space: pre-wrap;
+    width: fit-content;
+    max-width: min(66ch, 94%);
+    padding: 10px 16px;
+    background: #202b40;
+    border-radius: 20px 20px 20px 6px;
+    box-shadow: inset 0 1px #ffffff0e;
+    transition: var(--feedback);
 }
-
-.container:hover{
-    background-color: var(--color-surface1);
+.message:hover {
+    background: #28364d;
 }

@@ -1,11 +1,24 @@
-
-.container{
-    padding: 20px 0 10px 40px;
-    color: var(--color-text-muted);
-    font-size: 16px;
-
-    border-bottom: 3px dashed var(--color-border);
-    border-radius: 5px;
-
-    background-color: var(--color-surface0);
+.container {
+    height: var(--header);
+    line-height: var(--header);
+    text-align: center;
+    padding: 0 var(--gutter);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+.container::before {
+    content: '#';
+    margin-right: 8px;
+    color: var(--accent);
+}
+@container (max-width:930px) {
+    .container {
+        padding: 0 136px 0 68px;
+        text-align: left;
+        font-size: 1rem;
+    }
 }

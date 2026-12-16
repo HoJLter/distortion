@@ -1,25 +1,25 @@
-.container{
+.container {
     display: flex;
-    flex-direction: row;
+    gap: 12px;
     align-items: center;
-
-    gap: 10px;
-    padding: 20px;
-
+    padding: 10px;
+    background: var(--layer);
     cursor: pointer;
+    border-radius: 28px;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+    transition: var(--feedback);
 }
-
-.avatar{
-    width: 40px;
-    height:40px;
-    border-radius: 10px;
-
-    background-color: var(--color-surface2);
-    margin-right: 10px;
+.container:hover {
+    background: var(--highlight);
 }
-
-
-.container:hover{
-    background-color: var(--color-surface1);
-    border-radius: 10px 10px 0 0;
+.container::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-top: 2px solid;
+    border-right: 2px solid;
+    transform: rotate(45deg);
+    margin: 0 8px 0 auto;
 }
