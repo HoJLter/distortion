@@ -1,13 +1,27 @@
-.container{
-    box-sizing: border-box;
-
-    padding: 10px;
-    border-radius: 15px;
-    background-color: var(--color-surface1);
-
+.container {
+    padding: 10px 16px;
     cursor: pointer;
+    min-height: 44px;
+    border-radius: 24px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-spacing: 5px;
+    transition: var(--feedback);
+    color: #dbe7fa;
 }
-
-.container:hover{
-    background-color: var(--color-surface2);
+.container:hover {
+    background: var(--layer);
+}
+.container:active {
+    background: var(--highlight);
+}
+/* The template puts a background on the selected channel. */
+.container[style*='background-color'] {
+    background-color: #65d5ff26 !important;
+    color: var(--accent);
+    font-weight: 650;
+    box-shadow:
+        var(--reflection),
+        inset 0 0 0 1px #8fdbff33;
 }

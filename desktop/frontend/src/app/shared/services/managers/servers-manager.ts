@@ -1,9 +1,11 @@
 import {computed, inject, Service, signal} from '@angular/core';
+import { Router } from '@angular/router';
 import {ServerModel} from '../../data/models/desktop-app.models';
 import { PlatformService } from '../data-owners/platform-service';
 
 @Service()
 export class ServersManager {
+    private readonly router = inject(Router);
     private platform = inject(PlatformService);
 
     readonly knownServers = signal<ServerModel[]>([])
@@ -52,19 +54,29 @@ export class ServersManager {
         this.knownServers.set(config.servers);
     }
 
-    addServer(server: ServerModel){
-        window.electronAPI.addServer(server).then(() => {
-            this.knownServers.update(servers => [...servers, server])
-        }).catch((err) => {
-            console.error(err)
-        })
+    hasServer(server: ServerModel): boolean {
+        return this.knownServers().some(existing =>
+            existing.port === server.port &&
+            existing.domain.trim().toLowerCase() === server.domain.trim().toLowerCase()
+        );
+    }
+
+    async addServer(server: ServerModel): Promise<boolean> {
+        const normalized = { ...server, domain: server.domain.trim().toLowerCase() };
+        if (this.hasServer(normalized)) return false;
+
+        const added = await window.electronAPI.addServer(normalized);
+        if (added) {
+            this.knownServers.update(servers => [...servers, normalized]);
+        }
+        return added;
     }
 
     async removeServer(target: ServerModel) {
         await window.electronAPI.removeServer(target);
 
         const matches = (server: ServerModel) =>
-            server.domain === target.domain &&
+            server.domain.trim().toLowerCase() === target.domain.trim().toLowerCase() &&
             server.port === target.port;
 
         this.knownServers.update(servers =>
@@ -75,6 +87,8 @@ export class ServersManager {
 
         if (current && matches(current)) {
             this.currentServer.set(null);
+            const destination = this.knownServers().length === 0 ? '/welcome' : '/unselected';
+            await this.router.navigateByUrl(destination, { replaceUrl: true });
         }
     }
 }

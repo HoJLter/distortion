@@ -1,0 +1,25 @@
+:host {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    place-items: center;
+    overflow: auto;
+    padding: clamp(16px, 4vw, 64px);
+    background:
+        radial-gradient(
+            ellipse 78% 40% at 5% 100%,
+            transparent 59%,
+            #1092db66 76%,
+            #74e6ff77 77%,
+            #12408355 80%,
+            transparent 93%
+        ),
+        radial-gradient(
+            ellipse 75% 62% at 92% -10%,
+            transparent 52%,
+            #7754dc45 76%,
+            #9284ff66 77%,
+            #39219533 84%,
+            transparent 98%
+        );
+}

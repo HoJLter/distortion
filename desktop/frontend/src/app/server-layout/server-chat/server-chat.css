@@ -1,17 +1,6 @@
-:host{
-    flex: 1;
-    background-color: var(--color-surface0);
-
+:host {
     display: flex;
     flex-direction: column;
     min-height: 0;
-
-    border:var(--border-width) var(--border-type) var(--color-border);
-    border-bottom-width: 0;
-    border-top-width: 0;
-}
-
-
-chat-input{
-    margin: 0 0 20px 0;
+    flex: 1;
 }

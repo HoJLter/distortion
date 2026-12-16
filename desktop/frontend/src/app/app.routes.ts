@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { authGuard, serverGuard } from './shared/services/auth/auth.guard';
+import { adminGuard, authGuard, serverGuard } from './shared/services/auth/auth.guard';
 import { PlatformService } from './shared/services/data-owners/platform-service';
 
 const electronGuard = () => inject(PlatformService).isElectron;
@@ -13,7 +13,7 @@ export const routes: Routes = [
     },
     {
         path: 'settings',
-        canActivate: [serverGuard, authGuard],
+        canActivate: [serverGuard, authGuard, adminGuard],
         loadComponent: () =>
             import('./server-settings-layout/settings-layout').then((m) => m.SettingsLayout),
     },

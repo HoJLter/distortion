@@ -18,19 +18,6 @@ func NewWebRTCAPI(cfg config.WebRTCConfig) (*webrtc.API, error) {
 
 	settingEngine.SetICEUDPMux(mux)
 
-	//err = settingEngine.SetICEAddressRewriteRules(
-	//	webrtc.ICEAddressRewriteRule{
-	//		External:        []string{cfg.ExternalIP},
-	//		AsCandidateType: webrtc.ICECandidateTypeHost,
-	//		Mode:            webrtc.ICEAddressRewriteReplace,
-	//	},
-	//)
-
-	if err != nil {
-		mux.Close()
-		return nil, fmt.Errorf("failed to set ICE address rewrite rules: %w", err)
-	}
-
 	api := webrtc.NewAPI(
 		webrtc.WithSettingEngine(settingEngine),
 	)

@@ -1,4 +1,6 @@
 import {Component, inject} from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from '../../shared/services/auth/auth.service';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {ServersManager} from '../../shared/services/managers/servers-manager';
 
@@ -18,15 +20,26 @@ export class CreateServerForm {
     });
 
     private serversManager = inject(ServersManager);
+    private router = inject(Router);
+    private authService = inject(AuthService);
 
     async onSubmit() {
-        const request = this.form.getRawValue();
+        const domain = this.form.controls.domain;
+        const server = { domain: domain.value.trim().toLowerCase(), port: 443 };
+        if (this.serversManager.hasServer(server)) {
+            domain.setErrors({ duplicate: true });
+            return;
+        }
 
-        await window.electronAPI.createServer(request);
+        await window.electronAPI.createServer(this.form.getRawValue());
 
-        this.serversManager.addServer({
-            domain: request.domain,
-            port: 443,
-        });
+        if (!await this.serversManager.addServer(server)) {
+            domain.setErrors({ duplicate: true });
+            return;
+        }
+
+        this.authService.currentUser.set(null);
+        this.serversManager.selectServer(server);
+        await this.router.navigate(['/auth/login'], { replaceUrl: true });
     }
 }

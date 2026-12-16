@@ -16,15 +16,19 @@ let config: ConfigModel = {
 
 export const mockElectronAPI = {
     async getConfig() {
-        return config;
+        return structuredClone(config);
     },
 
     async addServer(server: ServerModel) {
+        if (config.servers.some(s => s.domain === server.domain && s.port === server.port)) {
+            return false;
+        }
         config.servers.push(server);
+        return true;
     },
 
     async removeServer(server: ServerModel) {
-        config.servers = config.servers.filter(s => s.domain !== server.domain);
+        config.servers = config.servers.filter(s => s.domain !== server.domain || s.port !== server.port);
     },
 
     async hideWin(): Promise<void> {

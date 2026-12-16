@@ -18,6 +18,10 @@ export class RegisterForm {
     form = new FormGroup({
         username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
         password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        confirmPassword: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    }, {
+        validators: form => form.value.password === form.value.confirmPassword
+            ? null : { passwordMismatch: true },
     });
 
     onSubmit() {

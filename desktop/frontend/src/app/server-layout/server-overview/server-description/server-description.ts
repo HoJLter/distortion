@@ -1,11 +1,6 @@
-import { Component, inject, Input, signal } from '@angular/core';
-import { CreateChannelModal } from '../../../server-settings-layout/channels-settings/create-channel-modal/create-channel-modal';
-import { MatDialog } from '@angular/material/dialog';
-import {SettingsLayout} from "../../../server-settings-layout/settings-layout";
-import {Dialog} from "@angular/cdk/dialog";
-import { AuthService } from '../../../shared/services/auth/auth.service';
-import { authGuard } from '../../../shared/services/auth/auth.guard';
+import { Component, inject, Input } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../shared/services/auth/auth.service';
 
 @Component({
     imports: [],
@@ -15,21 +10,10 @@ import { Router } from '@angular/router';
 })
 export class ServerDescription {
     @Input() serverName: string = 'Undefined server name';
-    isSettingsVisible = signal<boolean>(false);
-    authService = inject(AuthService);
-    route = inject(Router);
-
-    ngOnInit() {
-        let user = this.authService.currentUser()
-        let role: string = user ? user.role : "user";
-
-        if (role == "admin") {
-            this.isSettingsVisible.set(true)
-        }
-    }
+    readonly isSettingsVisible = inject(AuthService).isAdmin;
+    private readonly router = inject(Router);
 
     onSettingsClick(): void {
-        console.log('settings clicked');
-        this.route.navigateByUrl('/settings').catch(err => console.log(err));
+        this.router.navigateByUrl('/settings').catch(err => console.log(err));
     }
 }

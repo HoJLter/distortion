@@ -1,29 +1,30 @@
-button.leave-call {
-    background: transparent;   /* или none */
-    border: none;
-    padding: 0;
-    box-shadow: none;
-    outline: none;
-    cursor: pointer;
-}
-span.leave-call {
-    display: inline-block;
-    font-size: 20px;
-    filter: brightness(0) saturate(100%) invert(12%) sepia(80%) saturate(6000%) hue-rotate(340deg);
-}
-.container{
-    box-sizing: border-box;
-    display: flex;
-    justify-content: center;
+.container {
+    display: grid;
+    grid-template-columns: 1fr 44px;
     align-items: center;
-    gap: 10px;
-    padding: 10px;
-    border-radius: 15px;
-    background-color: var(--color-surface1);
-
+    background: var(--layer);
+    color: var(--green);
+    padding: 12px;
+    border-radius: 16px;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
     cursor: pointer;
 }
-.container:hover{
-    background-color: rgb(255, 55, 55, 0.3);
-    outline: 2px dashed var(--color-surface1);
+span:nth-child(2) {
+    grid-row: 2;
+    color: var(--muted);
+    font-weight: 400;
+}
+.leave-call {
+    grid-area: 1/2/3/3;
+    text-align: center;
+    line-height: 44px;
+    border-radius: 50%;
+    background: var(--danger);
+    transition: var(--feedback);
+}
+.container:hover .leave-call {
+    background: #ff62734a;
 }

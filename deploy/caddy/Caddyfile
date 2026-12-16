@@ -1,13 +1,19 @@
 {
     debug
+    default_sni {$MESSENGER_DOMAIN}
+
+    cert_issuer acme {
+        dir https://acme-v02.api.letsencrypt.org/directory
+        profile shortlived
+    }
 }
 
 {$MESSENGER_DOMAIN} {
     handle /api/* {
-        reverse_proxy {$BACKEND_HOST}:{$BACKEND_PORT}
+        reverse_proxy backend:8080
     }
 
     handle {
-        reverse_proxy {$FRONTEND_HOST}:{$FRONTEND_PORT}
+        reverse_proxy nginx:8080
     }
 }

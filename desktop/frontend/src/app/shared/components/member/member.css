@@ -1,32 +1,15 @@
-.avatar{
-    width: 40px;
-    height:40px;
-    border-radius: 10px;
-
-    background-color: var(--color-surface2);
-    margin-right: 10px;
-}
-
-
-.member-container{
-    box-sizing: border-box;
-
-    display:inline-flex;
-    flex-direction: row;
-
+.member-container {
+    display: flex;
     align-items: center;
-
-    background-color: transparent;
-    color: var(--color-text-muted);
-
-    padding: 10px 40px;
-    width: 100%;
-
-    border-radius: 25px 0 0 0;
-
-    cursor: pointer;
+    gap: 12px;
+    padding: 8px 0;
+    overflow-wrap: anywhere;
+    font-size: 0.9375rem;
+    font-weight: 500;
 }
-
-.member-container:hover{
-    background-color: var(--color-surface1);
+:host(:nth-of-type(3n + 2)) .avatar {
+    filter: hue-rotate(68deg);
+}
+:host(:nth-of-type(3n)) .avatar {
+    filter: hue-rotate(-53deg);
 }

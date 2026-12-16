@@ -1,55 +1,32 @@
-:host {
-    --color: #000000;
-    --color-hover: #ffffff;
-}
-
-.server-icon{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background-color: var(--color);
-
-    width: var(--server-nav-size);
-    height: var(--server-nav-size);
-
-    border-radius: 10px;
-
-    -webkit-user-select: none;
-
+.server-icon {
     cursor: pointer;
-}
-
-.server-icon:hover{
-    background-color: var(--color-hover);
-}
-
-div{
-    cursor: pointer;
-}
-
-.context-menu {
-    display: flex;
-    flex-direction: column;
-    min-width: 180px;
-    padding: 6px;
-    background: #18191d;
-    border: 1px solid #363840;
-    border-radius: 10px;
-    box-shadow: 0 4px 16px #0005;
-}
-
-.context-menu button {
-    padding: 10px 12px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--color-error);
-    text-align: left;
-    cursor: pointer;
-}
-
-.context-menu button:hover {
-    background: var(--color-error-hover);
+    width: 48px;
+    line-height: 46px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: color-mix(in srgb, var(--color) 42%, #141929);
+    border: var(--rim);
     color: white;
+    font-weight: 700;
+    border-radius: 50%;
+    transition: var(--feedback);
+    box-shadow: var(--reflection);
+}
+.server-icon:hover {
+    box-shadow: 0 0 0 2px var(--accent);
+}
+.context-menu {
+    padding: 6px;
+    background: var(--glass);
+    backdrop-filter: var(--blur);
+    border: var(--rim);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+}
+button {
+    color: var(--color-error);
+}
+button:hover {
+    background: var(--danger);
 }

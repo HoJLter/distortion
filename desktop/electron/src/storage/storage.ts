@@ -15,7 +15,7 @@ async function createConfig() {
     return structuredClone(defaultConfig)
 }
 
-async function loadConfig() {
+async function readConfig() {
     try {
         const result = await fs.readFile(`${userDir}/config.json`, 'utf8')
         console.log(userDir, result)
@@ -36,29 +36,42 @@ async function saveConfig(config: ConfigModel) {
     await fs.writeFile(`${userDir}/config.json`, JSON.stringify(config, null, 4))
 }
 
-async function configAddServer(server: ServerModel) {
-    let config = await loadConfig()
-    if (!config){
-        return
-    }
+// Keep each read-modify-write together, including simultaneous IPC requests.
+let pending = Promise.resolve();
 
-    config.servers.push(server)
-
-    await saveConfig(config)
+function enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    const result = pending.then(operation);
+    pending = result.then(() => undefined, () => undefined);
+    return result;
 }
 
-async function configRemoveServer(target: ServerModel) {
-    let config = await loadConfig()
-    if (!config){
-        return
-    }
-
-    config.servers = config.servers.filter(
-        server => server.domain !== target.domain ||
-            server.port !== target.port
-    );
-
-    await saveConfig(config)
+function loadConfig() {
+    return enqueue(readConfig);
 }
 
-export { configAddServer, loadConfig, saveConfig, configRemoveServer }
+function matches(a: ServerModel, b: ServerModel) {
+    return a.port === b.port && a.domain.trim().toLowerCase() === b.domain.trim().toLowerCase();
+}
+
+function configAddServer(server: ServerModel) {
+    return enqueue(async () => {
+        const config = await readConfig();
+        if (config.servers.some(existing => matches(existing, server))) {
+            return false;
+        }
+
+        config.servers.push(server);
+        await saveConfig(config);
+        return true;
+    });
+}
+
+function configRemoveServer(target: ServerModel) {
+    return enqueue(async () => {
+        const config = await readConfig();
+        config.servers = config.servers.filter(server => !matches(server, target));
+        await saveConfig(config);
+    });
+}
+
+export { configAddServer, loadConfig, configRemoveServer }

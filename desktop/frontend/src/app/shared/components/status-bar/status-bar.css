@@ -1,59 +1,73 @@
-:host {
-    -webkit-app-region: drag;
-}
-
-.container{
-    height: 35px;
-    width: 100vw;
-
+.container,
+.controls,
+.title {
     display: flex;
-    flex-direction: row;
     align-items: center;
+}
+.container {
+    background: #0002;
+    color: white;
     justify-content: space-between;
-
-    padding-left: 180px;
-
-    background-color: var(--color-surface0);
-    box-sizing: border-box;
+    -webkit-app-region: drag;
+    user-select: none;
 }
-
-.title{
-    color: var(--color-text-muted);
-    font-size: 14px;
-    text-align: center;
-    width:100%;
+.title {
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    padding-left: 12px;
+    letter-spacing: 0.02em;
 }
-
-.controls{
-    display: flex;
-    flex-direction: row;
+.title::before {
+    content: '';
+    background: var(--logo);
+    width: 24px;
+    height: 24px;
+    flex: none;
+    margin-right: 8px;
+}
+.controls {
     -webkit-app-region: no-drag;
 }
-
-#close:hover{
-    background-color: var(--color-error);
+button {
+    position: relative;
+    font-size: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    border-radius: 0;
+    width: 48px;
+    padding: 0;
+    min-height: var(--title-bar-height);
 }
-
-#minimize{
-    font-size: 20px;
-    padding-bottom: 5px;
+button::before,
+#close::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 12px;
+    height: 2px;
+    background: currentColor;
 }
-
-#minimize:hover{
-    background-color: var(--color-surface1);
+#minimize::before {
+    height: 12px;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    background: transparent;
 }
-
-#hide:hover{
-    background-color: var(--color-surface1);
+#close::before,
+#close::after {
+    width: 16px;
+    border-radius: 1px;
+    transform: rotate(45deg);
 }
-
-button{
-    border: none;
-    background: none;
-
-    cursor: pointer;
-
-    width: 35px;
-    height: 35px;
-    box-sizing: border-box;
+#close::after {
+    transform: rotate(-45deg);
+}
+button:hover {
+    background: #ffffff26;
+}
+#close:hover {
+    background: #b32641;
 }
