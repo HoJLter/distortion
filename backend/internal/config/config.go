@@ -39,8 +39,7 @@ type ServerConfig struct {
 }
 
 type WebRTCConfig struct {
-	ExternalIP string `env:"WEBRTC_EXTERNAL_IP"`
-	UDPPort    int    `env:"WEBRTC_UDP_PORT"`
+	UDPPort int `env:"WEBRTC_UDP_PORT"`
 }
 
 type Config struct {
