@@ -2,16 +2,30 @@ name: Build Ordox Desktop
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - 'v[0-9]*'
+
+permissions:
+  contents: read
 
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - windows-latest
-          - ubuntu-latest
-          - macos-latest
+        include:
+          - os: windows-latest
+            arch: x64
+            primary: windows-x64-setup.exe
+            secondary: windows-x64-portable.exe
+          - os: ubuntu-latest
+            arch: x64
+            primary: linux-x64.AppImage
+            secondary: linux-x64.deb
+          - os: macos-latest
+            arch: arm64
+            primary: macos-arm64.dmg
 
     runs-on: ${{ matrix.os }}
 
@@ -38,20 +52,43 @@ jobs:
         working-directory: desktop/electron
         run: npm ci
 
+      - name: Configure desktop packages
+        working-directory: desktop/electron
+        shell: bash
+        run: |
+          # Keep CI filenames independent of electron-builder's distro-specific arch names.
+          test "$(node -p process.arch)" = "${{ matrix.arch }}"
+          case "$RUNNER_OS" in
+            Windows)
+              npm pkg set 'build.nsis.artifactName=ordox-${version}-${{ matrix.primary }}' \
+                          'build.portable.artifactName=ordox-${version}-${{ matrix.secondary }}'
+              ;;
+            Linux)
+              npm pkg set 'build.linux.artifactName=ordox-${version}-linux-${{ matrix.arch }}.${ext}'
+              ;;
+            macOS)
+              npm pkg set --json 'build.mac.target=["dmg"]'
+              npm pkg set 'build.mac.artifactName=ordox-${version}-${{ matrix.primary }}'
+              ;;
+          esac
+
       - name: Build application
         working-directory: desktop/electron
         run: npm run dist
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
-      - name: Upload installers
-        uses: actions/upload-artifact@v4
+      - name: Upload ${{ matrix.primary }}
+        uses: actions/upload-artifact@v7
         with:
-          name: Ordox-${{ matrix.os }}
+          archive: false
           if-no-files-found: error
-          path: |
-            desktop/electron/release/*.exe
-            desktop/electron/release/*.dmg
-            desktop/electron/release/*.zip
-            desktop/electron/release/*.AppImage
-            desktop/electron/release/*.deb
+          path: desktop/electron/release/ordox-*-${{ matrix.primary }}
+
+      - name: Upload ${{ matrix.secondary }}
+        if: matrix.secondary
+        uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          if-no-files-found: error
+          path: desktop/electron/release/ordox-*-${{ matrix.secondary }}
