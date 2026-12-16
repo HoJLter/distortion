@@ -11,7 +11,7 @@
     </div>
     <div class="input-container">
         <label for="confirmPassword">Confirm password</label>
-        <input type="password" id="confirmPassword" [formControl]="form.controls.confirmPassword">
+        <input type="password" id="confirmPassword" placeholder="Confirm password" [formControl]="form.controls.confirmPassword">
         @if (form.controls.confirmPassword.touched && form.hasError('passwordMismatch')) {
             <small role="alert">Passwords do not match</small>
         }
