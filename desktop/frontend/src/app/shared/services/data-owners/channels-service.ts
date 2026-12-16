@@ -14,7 +14,7 @@ export class ChannelsService {
 
     updateChannels(): Observable<ChannelModel[]> {
         return this.dbApi.getChannels().pipe(
-            map((channels) => channels.map(mapChannel)),
+            map((channels) => (channels ?? []).map(mapChannel)),
             tap((channels) => this.channels.set(channels)),
         );
     }

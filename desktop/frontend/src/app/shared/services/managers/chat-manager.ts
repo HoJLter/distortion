@@ -3,12 +3,11 @@ import { MessageModel } from '../../data/models/message.models';
 import { ApiService } from '../transport/api.service';
 import { GetMessageResponse, PostMessageRequest } from '../../data/dto-models/message.models';
 import { mapMessage } from '../../data/mappers';
-import { filter, finalize, map, Observable, tap } from 'rxjs';
+import { filter, finalize, map, Subscription, tap } from 'rxjs';
 import { WebsocketService, WSMessageType } from '../transport/websocket-service';
 import { ChannelModel } from '../../data/models/channel.models';
 import { AuthService } from '../auth/auth.service';
 import { VoiceManager } from './voice-manager';
-import { ChannelsService } from '../data-owners/channels-service';
 
 
 @Service()
@@ -25,14 +24,21 @@ export class ChatManager {
     dbApi: ApiService = inject(ApiService);
     voiceService = inject(VoiceManager);
 
-    selectTextChannel(channel: ChannelModel) {
+    private historyRequest?: Subscription;
+    private messageStream?: Subscription;
+
+    selectTextChannel(channel: ChannelModel | undefined) {
+        this.historyRequest?.unsubscribe();
+        this.messageStream?.unsubscribe();
         this.messages.set([]);
         this.selectedTextChannel.set(channel);
+        if (!channel) return;
+
         this.loadMessages(channel.uid, 0, 50);
 
         this.websocketService.changeChannel(channel.uid);
 
-        this.websocketService
+        this.messageStream = this.websocketService
             .observe()
             .pipe(
                 tap((msg) => console.log('INITIAL', msg)),
@@ -65,7 +71,7 @@ export class ChatManager {
         }
         this.isLoading.set(true);
 
-        this.dbApi
+        this.historyRequest = this.dbApi
             .getMessages(channelUID, offset, limit)
             .pipe(
                 map((dto) => dto.map(mapMessage)),
