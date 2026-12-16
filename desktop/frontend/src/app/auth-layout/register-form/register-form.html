@@ -3,11 +3,18 @@
 
     <div class="input-container">
         <label for="username">Username</label>
-        <input type="text" id="username" placeholder="HoJLter" [formControl]="form.controls.username">
+        <input type="text" id="username" placeholder="Username" [formControl]="form.controls.username">
     </div>
     <div class="input-container">
         <label for="password">Password</label>
         <input type="password" id="password" placeholder="password" [formControl]="form.controls.password">
+    </div>
+    <div class="input-container">
+        <label for="confirmPassword">Confirm password</label>
+        <input type="password" id="confirmPassword" placeholder="Confirm password" [formControl]="form.controls.confirmPassword">
+        @if (form.controls.confirmPassword.touched && form.hasError('passwordMismatch')) {
+            <small role="alert">Passwords do not match</small>
+        }
     </div>
     <a routerLink="/auth/login">or login into account</a>
     <button type="submit"> Register </button>

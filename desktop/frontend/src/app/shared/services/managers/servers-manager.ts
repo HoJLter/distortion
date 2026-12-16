@@ -52,19 +52,29 @@ export class ServersManager {
         this.knownServers.set(config.servers);
     }
 
-    addServer(server: ServerModel){
-        window.electronAPI.addServer(server).then(() => {
-            this.knownServers.update(servers => [...servers, server])
-        }).catch((err) => {
-            console.error(err)
-        })
+    hasServer(server: ServerModel): boolean {
+        return this.knownServers().some(existing =>
+            existing.port === server.port &&
+            existing.domain.trim().toLowerCase() === server.domain.trim().toLowerCase()
+        );
+    }
+
+    async addServer(server: ServerModel): Promise<boolean> {
+        const normalized = { ...server, domain: server.domain.trim().toLowerCase() };
+        if (this.hasServer(normalized)) return false;
+
+        const added = await window.electronAPI.addServer(normalized);
+        if (added) {
+            this.knownServers.update(servers => [...servers, normalized]);
+        }
+        return added;
     }
 
     async removeServer(target: ServerModel) {
         await window.electronAPI.removeServer(target);
 
         const matches = (server: ServerModel) =>
-            server.domain === target.domain &&
+            server.domain.trim().toLowerCase() === target.domain.trim().toLowerCase() &&
             server.port === target.port;
 
         this.knownServers.update(servers =>
