@@ -41,7 +41,9 @@ button:hover {
 .settings-content{
     background-color: var(--color-surface2);
     width: 100%;
-    padding: 15px;
+    padding: 0 15px;
 
     border-radius: 15px;
+    height: 100%;
+    min-height: 0;
 }
