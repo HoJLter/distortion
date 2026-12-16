@@ -1,0 +1,15 @@
+<div class="server-icon"
+     [style.--color]="color"
+     [style.--color-hover]="color_hover"
+     [cdkContextMenuTriggerFor]="contextMenu"
+    (click)="choose()"
+>
+    {{name}}
+</div>
+<ng-template #contextMenu>
+    <div class="context-menu" cdkMenu>
+        <button cdkMenuItem (cdkMenuItemTriggered)="remove()">
+            Remove server
+        </button>
+    </div>
+</ng-template>

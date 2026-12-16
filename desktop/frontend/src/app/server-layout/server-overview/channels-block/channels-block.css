@@ -1,0 +1,8 @@
+:host{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+    min-height: 0;
+    height: 100%;
+}

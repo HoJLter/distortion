@@ -1,0 +1,11 @@
+.container{
+    display: flex;
+    flex-direction: column;
+    width: 250px;
+
+    background: var(--color-surface2);
+    padding: 30px;
+    border-radius: 15px;
+
+    gap: 20px;
+}

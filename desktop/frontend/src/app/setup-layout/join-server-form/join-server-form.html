@@ -1,0 +1,7 @@
+<form class="join-server-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <h1 class="form-title">Join server</h1>
+
+    <input [formControl]="form.controls.domain" placeholder="Server domain">
+
+    <button class="form-submit" type="submit">Join</button>
+</form>

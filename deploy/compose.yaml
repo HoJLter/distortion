@@ -7,6 +7,9 @@ services:
       - .env
     networks:
       internal:
+      public:
+    ports:
+      - "${WEBRTC_UDP_PORT}:${WEBRTC_UDP_PORT}/udp"
     depends_on:
       postgres:
         condition: service_healthy
@@ -40,7 +43,7 @@ services:
       - redis-volume:/data
 
   nginx:
-    build: ../frontend
+    build: ../desktop/frontend
     image: ghcr.io/${GITHUB_OWNER}/ordox-frontend:${APP_VERSION}
     restart: unless-stopped
     networks:

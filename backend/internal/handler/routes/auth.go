@@ -95,6 +95,8 @@ func (h Handler) register(w http.ResponseWriter, r *http.Request) {
 		Value:    sessionUID,
 		MaxAge:   0,
 		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteNoneMode,
 		Path:     "/",
 	}
 	http.SetCookie(w, &cookie)
@@ -145,6 +147,8 @@ func (h Handler) login(w http.ResponseWriter, r *http.Request) {
 		Value:    sessionUID,
 		MaxAge:   0,
 		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteNoneMode,
 		Path:     "/",
 	}
 	http.SetCookie(w, &cookie)

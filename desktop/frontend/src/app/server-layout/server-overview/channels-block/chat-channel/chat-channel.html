@@ -1,0 +1,12 @@
+@if (channel.type == "text") {
+    <div class = "container" (click)="selectChannel()"
+         [style.background-color]="channel.uid === this.chatManager.selectedTextChannel()?.uid ? 'rgba(255, 255, 255, 0.2)' : null">
+        # {{channel.name}}
+    </div>
+} @else if (channel.type == "voice") {
+    <div class = "container" (click)="selectChannel()"
+         [style.background-color]="channel.uid === this.chatManager.selectedVoiceChannel()?.uid ? 'rgba(255, 255, 255, 0.2)' : null">
+        🔊︎ {{channel.name}}
+    </div>
+}
+

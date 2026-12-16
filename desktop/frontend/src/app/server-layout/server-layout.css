@@ -1,0 +1,85 @@
+:host {
+    flex: 1
+}
+
+.container {
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    overflow: hidden;
+    width: 100%;
+}
+
+.channels-panel {
+    width: 320px;
+    flex-shrink: 0;
+}
+
+.chat-panel {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.members-panel {
+    width: 300px;
+    flex-shrink: 0;
+}
+
+.mobile-header {
+    display: none;
+}
+
+button{
+    border: none;
+    padding: 5px 8px;
+    background-color: var(--color-surface1);
+    border-radius: 8px;
+}
+
+@media (max-width: 1100px) {
+    .members-panel {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .channels-panel, .members-panel {
+        display: block;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        z-index: 20;
+        transition: transform 0.25s ease;
+    }
+
+    .channels-panel {
+        left: 0;
+        transform: translateX(-100%);
+    }
+
+    .members-panel {
+        right: 0;
+        transform: translateX(100%);
+    }
+
+    .channels-panel.opened,
+    .members-panel.opened {
+        transform: translateX(0);
+    }
+
+    .mobile-header {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px;
+        background-color: var(--color-surface0);
+    }
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgb(0 0 0 / 50%);
+        z-index: 10;
+    }
+}

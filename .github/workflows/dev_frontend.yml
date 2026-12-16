@@ -4,7 +4,7 @@ on:
     branches:
       - dev
     paths:
-      - frontend/**
+      - desktop/frontend/**
       - .github/workflows/dev_frontend.yml
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
 
       - uses: docker/build-push-action@v6
         with:
-          context: ./frontend
+          context: ./desktop/frontend
           push: true
           platforms: linux/amd64
           tags: ghcr.io/hojlter/ordox-frontend:dev

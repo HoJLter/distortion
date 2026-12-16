@@ -1,0 +1,29 @@
+button.leave-call {
+    background: transparent;   /* или none */
+    border: none;
+    padding: 0;
+    box-shadow: none;
+    outline: none;
+    cursor: pointer;
+}
+span.leave-call {
+    display: inline-block;
+    font-size: 20px;
+    filter: brightness(0) saturate(100%) invert(12%) sepia(80%) saturate(6000%) hue-rotate(340deg);
+}
+.container{
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 15px;
+    background-color: var(--color-surface1);
+
+    cursor: pointer;
+}
+.container:hover{
+    background-color: rgb(255, 55, 55, 0.3);
+    outline: 2px dashed var(--color-surface1);
+}

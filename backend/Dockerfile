@@ -1,17 +1,20 @@
+
+# syntax=docker/dockerfile:1
+
 FROM golang:1.27.2 AS builder
 
 WORKDIR /app
 
 COPY go.mod go.sum ./
-RUN go mod download
+
+RUN --mount=type=cache,target=/go/pkg/mod \
+    go mod download
 
 COPY . .
 
-ENV GOFLAGS="-p=1"
-ENV GOGC=20
-ENV GOMAXPROCS=1
-
-RUN go build -v -o server ./cmd/distortion
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    go build -o server ./cmd/distortion
 
 FROM debian:trixie-slim
 
