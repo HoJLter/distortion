@@ -20,13 +20,17 @@ export class CreateServerForm {
     private serversManager = inject(ServersManager);
 
     async onSubmit() {
-        const request = this.form.getRawValue();
+        const domain = this.form.controls.domain;
+        const server = { domain: domain.value.trim(), port: 443 };
+        if (this.serversManager.hasServer(server)) {
+            domain.setErrors({ duplicate: true });
+            return;
+        }
 
-        await window.electronAPI.createServer(request);
+        await window.electronAPI.createServer(this.form.getRawValue());
 
-        this.serversManager.addServer({
-            domain: request.domain,
-            port: 443,
-        });
+        if (!await this.serversManager.addServer(server)) {
+            domain.setErrors({ duplicate: true });
+        }
     }
 }

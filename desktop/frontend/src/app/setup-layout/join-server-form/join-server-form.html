@@ -2,6 +2,9 @@
     <h1 class="form-title">Join server</h1>
 
     <input [formControl]="form.controls.domain" placeholder="Server domain">
+    @if (form.controls.domain.hasError('duplicate')) {
+        <span role="alert">This server is already in your list.</span>
+    }
 
     <button class="form-submit" type="submit">Join</button>
 </form>

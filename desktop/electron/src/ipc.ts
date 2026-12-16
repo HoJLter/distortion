@@ -16,15 +16,7 @@ ipcMain.handle('get-config', async () => {
     }
 })
 
-ipcMain.handle('add-server', async (event, server: ServerModel) => {
-    try {
-        console.log("add server event handled")
-        return await configAddServer(server)
-    }
-    catch (error) {
-        console.error(error);
-    }
-})
+ipcMain.handle('add-server', (_event, server: ServerModel) => configAddServer(server))
 
 ipcMain.handle('remove-server', async (event, server: ServerModel) => {
     try {

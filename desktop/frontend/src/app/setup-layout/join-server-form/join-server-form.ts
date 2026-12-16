@@ -15,10 +15,12 @@ export class JoinServerForm {
         domain: new FormControl('', { nonNullable: true }),
     });
 
-    onSubmit() {
-        this.serversManager.addServer({
-            domain: this.form.controls.domain.value,
-            port: 443,
-        });
+    async onSubmit() {
+        const domain = this.form.controls.domain;
+        const server = { domain: domain.value.trim(), port: 443 };
+
+        if (!await this.serversManager.addServer(server)) {
+            domain.setErrors({ duplicate: true });
+        }
     }
 }
