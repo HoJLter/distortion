@@ -46,6 +46,29 @@ aside {
     display: flex;
     flex-direction: column;
 }
+.empty-chat {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.empty-chat h2 {
+    margin: 0;
+    font-size: clamp(28px, 3vw, 44px);
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.empty-chat p {
+    margin: 0;
+    font-size: clamp(18px, 1.6vw, 24px);
+    opacity: 0.75;
+}
+
 .mobile-header,
 .overlay {
     display: none;
