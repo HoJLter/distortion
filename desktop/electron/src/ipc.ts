@@ -2,7 +2,7 @@ import {ipcMain, app, BrowserWindow} from 'electron'
 import {configAddServer, configRemoveServer, loadConfig} from "./storage/storage";
 import {CreateServerRequest, ServerModel} from "./models/models";
 import {pathToFileURL} from "node:url";
-import {DeploymentService} from "./deployment/deploymentService";
+import {DeploymentService} from "./deployment/deployment-service";
 import path from "node:path";
 
 
