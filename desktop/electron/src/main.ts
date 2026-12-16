@@ -40,6 +40,16 @@ async function createWindow() {
         },
     })
 
+    win.webContents.on('before-input-event', (event, input) => {
+        const shortcut = process.platform === 'darwin'
+            ? input.meta && input.alt && !input.control && !input.shift
+            : input.control && input.shift && !input.meta && !input.alt;
+
+        if (!shortcut || input.code !== 'KeyI' || input.type !== 'keyDown') return;
+        event.preventDefault();
+        if (!input.isAutoRepeat) win.webContents.toggleDevTools();
+    });
+
     win.once('ready-to-show', () => {
         const elapsed = Date.now() - startTime;
         const delay = Math.max(0, 1500 - elapsed);
