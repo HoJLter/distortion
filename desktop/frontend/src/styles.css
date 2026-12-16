@@ -86,7 +86,7 @@ input{
 
 }
 button {
-    font-family: "prosto-one", sans-serif;
+    font-family: "sfproto", sans-serif;
 }
 
 @font-face {
@@ -94,8 +94,13 @@ button {
     src: url('/fonts/ProstoOne-Regular.ttf');
 }
 
+@font-face {
+    font-family: 'sfproto';
+    src: url('/fonts/SFProText-Regular.ttf');
+}
+
 body{
-    font-family: "prosto-one", sans-serif;
+    font-family: "sfproto", sans-serif;
     color: var(--color-text);
     background-color: var(--color-background);
 }
