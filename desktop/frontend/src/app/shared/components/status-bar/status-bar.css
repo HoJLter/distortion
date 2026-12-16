@@ -38,7 +38,7 @@ button {
     border-radius: 0;
     width: 48px;
     padding: 0;
-    min-height: 36px;
+    min-height: var(--title-bar-height);
 }
 button::before,
 #close::after {

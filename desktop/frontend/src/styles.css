@@ -1,4 +1,6 @@
 :root {
+    --server-rail-width: 64px;
+    --title-bar-height: 36px;
     --color-text: #f6f8ff;
     --muted: #b2bed4;
     --accent: #85e3ff;

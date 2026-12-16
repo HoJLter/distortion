@@ -1,4 +1,5 @@
 .sidebar {
+    width: var(--server-rail-width);
     height: 100%;
     overflow: auto;
     padding: 0 0 0 12px;

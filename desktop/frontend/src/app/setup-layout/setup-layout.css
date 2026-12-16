@@ -1,1 +1,11 @@
 @import '../shared/entry.css';
+
+/* Angular inserts the form next to this routing anchor. */
+router-outlet {
+    display: none;
+}
+
+/* Balance the Electron sidebar and title bar around the window center. */
+:host {
+    padding: 16px calc(16px + var(--server-rail-width)) calc(16px + var(--title-bar-height)) 16px;
+}
