@@ -23,8 +23,7 @@ export class ServerDescription {
         let user = this.authService.currentUser()
         let role: string = user ? user.role : "user";
 
-        // if (role == "admin"){
-        if (true) {
+        if (role == "admin") {
             this.isSettingsVisible.set(true)
         }
     }
