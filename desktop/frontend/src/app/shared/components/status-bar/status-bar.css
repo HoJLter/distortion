@@ -1,59 +1,46 @@
-:host {
-    -webkit-app-region: drag;
-}
-
-.container{
-    height: 35px;
-    width: 100vw;
-
+.container,
+.controls,
+.title {
     display: flex;
-    flex-direction: row;
     align-items: center;
+}
+.container {
+    background: #0002;
+    color: white;
     justify-content: space-between;
-
-    padding-left: 180px;
-
-    background-color: var(--color-surface0);
-    box-sizing: border-box;
+    -webkit-app-region: drag;
+    user-select: none;
 }
-
-.title{
-    color: var(--color-text-muted);
-    font-size: 14px;
-    text-align: center;
-    width:100%;
+.title {
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    padding-left: 12px;
+    letter-spacing: 0.02em;
 }
-
-.controls{
-    display: flex;
-    flex-direction: row;
+.title::before {
+    content: '';
+    background: var(--logo);
+    width: 24px;
+    height: 24px;
+    flex: none;
+    margin-right: 8px;
+}
+.controls {
     -webkit-app-region: no-drag;
 }
-
-#close:hover{
-    background-color: var(--color-error);
+button {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    border-radius: 0;
+    width: 48px;
+    padding: 0;
+    min-height: 36px;
 }
-
-#minimize{
-    font-size: 20px;
-    padding-bottom: 5px;
+button:hover {
+    background: #ffffff26;
 }
-
-#minimize:hover{
-    background-color: var(--color-surface1);
-}
-
-#hide:hover{
-    background-color: var(--color-surface1);
-}
-
-button{
-    border: none;
-    background: none;
-
-    cursor: pointer;
-
-    width: 35px;
-    height: 35px;
-    box-sizing: border-box;
+#close:hover {
+    background: #b32641;
 }

@@ -3,11 +3,13 @@
 html {
     height: 100%;
 
-    @include mat.theme((
-        color: (
-            theme-type: dark,
-        ),
-    ));
+    @include mat.theme(
+        (
+            color: (
+                theme-type: dark,
+            ),
+        )
+    );
 }
 
 body {
@@ -17,6 +19,6 @@ body {
 }
 
 .mat-mdc-dialog-surface {
-    --mat-dialog-container-background-color: var(--color-surface2);
-    --mat-dialog-container-shape: 15px;
+    --mat-dialog-container-background-color: transparent;
+    --mat-dialog-container-shape: 28px;
 }

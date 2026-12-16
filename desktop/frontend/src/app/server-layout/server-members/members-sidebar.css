@@ -1,16 +1,6 @@
+:host,
 .sidebar {
-    box-sizing: border-box;
-    flex-shrink: 0;
-
-    width: 300px;
+    display: block;
     height: 100%;
-    padding: 20px 0 0 0;
-
-    background: var(--color-aside);
-    border:var(--border-width) var(--border-type) var(--color-border);
-    border-bottom: none;
-    border-top: none;
-    border-right: none;
-    display: flex;
-    min-height: 0;
+    overflow: auto;
 }

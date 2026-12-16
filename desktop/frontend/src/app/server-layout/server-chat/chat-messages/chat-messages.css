@@ -1,12 +1,12 @@
-:host{
+:host {
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+.messages {
+    min-height: 100%;
     display: flex;
     flex-direction: column;
-    flex: 1;
-    gap: var(--message-external-gap);
-
-
-    overflow-y: auto;
-    scroll-behavior: smooth;
-
-    padding: 30px 10%;
+    justify-content: safe end;
+    padding: 20px 0;
 }

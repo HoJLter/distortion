@@ -1,33 +1,32 @@
-.container{
+.container {
     display: flex;
-    gap: 20px;
-
-    flex-direction: row-reverse;
-
-    font-size: var(--server-header-font-size);
-
-    margin-bottom: var(--server-header-margin);
-    padding: 0 20px 0 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px 0 20px;
+    height: var(--header);
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    border-bottom: var(--line);
+    overflow-wrap: anywhere;
+    overflow: auto;
 }
-
-
-button{
-    background: none;
-    border: solid 1px var(--color-border);
-    border-radius: 20px;
-    background-color: var(--color-surface1);
+button {
+    border: none;
+    box-shadow: none;
+    order: 1;
+    padding: 0;
+    background: transparent;
+    outline-color: white;
 }
-
-button:hover{
-    cursor: pointer;
-    background-color: var(--color-surface0);
+button:hover {
+    background: #ffffff26;
 }
-
-.settings-icon{
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    background-color: var(--color-surface3);
-
-    mask: url("/icons/settings.svg") center / contain no-repeat;
+.settings-icon {
+    display: block;
+    width: 44px;
+    height: 44px;
+    background: white;
+    mask: url('/icons/settings.svg') center/20px no-repeat;
 }

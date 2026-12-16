@@ -1,0 +1,39 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(400px, 80vw);
+    max-height: 85dvh;
+    overflow: auto;
+    padding: clamp(20px, 3vw, 32px);
+    background: var(--glass);
+    backdrop-filter: var(--blur);
+    border: var(--rim);
+    box-shadow: var(--shadow);
+    border-radius: 28px;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+}
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+h2,
+.descr {
+    margin-bottom: 12px;
+}
+form button:first-of-type {
+    margin-top: 12px;
+}
+button.confirm,
+.descr + button,
+.logout {
+    background: #ad2944;
+    color: white;
+}
+button.confirm:hover,
+.descr + button:hover,
+.logout:hover {
+    background: #8d182c;
+}
