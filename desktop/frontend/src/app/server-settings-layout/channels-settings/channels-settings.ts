@@ -3,7 +3,7 @@ import { CreateChannelModal } from './create-channel-modal/create-channel-modal'
 import { Dialog } from '@angular/cdk/dialog';
 import { RenameChannelModal } from './rename-channel-modal/rename-channel-modal';
 import { DeleteChannelAssuranceModal } from './delete-channel-assurance-modal/delete-channel-assurance-modal';
-import { ChannelsService } from '../../../services/data-owners/channels-service';
+import { ChannelsService } from '../../shared/services/data-owners/channels-service';
 
 @Component({
     imports: [],

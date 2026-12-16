@@ -1,0 +1,58 @@
+:host{
+    flex: 1;
+}
+
+
+
+.container {
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    overflow: hidden;
+    width: 100%;
+}
+
+.settings-list-container {
+    width: 320px;
+    padding: 40px 20px 0 20px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+
+    border:var(--border-width) var(--border-type) var(--color-border);
+    border-bottom-width: 0;
+    border-top-width: 0;
+    border-radius: 0 15px 15px 0;
+    background-color: var(--color-surface1);
+}
+
+.settings-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+button{
+    border: none;
+    font-size: 15px;
+    width: 100%;
+    padding: 5px 0;
+    border-radius: 5px;
+}
+
+button:hover {
+    cursor: pointer;
+}
+
+.settings-content{
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 0 20px;
+}

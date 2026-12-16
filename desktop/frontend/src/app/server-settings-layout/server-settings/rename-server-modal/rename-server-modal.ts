@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { ServerSettingsService } from '../../../../services/data-owners/server-settings-service';
+import { ServerSettingsService } from '../../../shared/services/data-owners/server-settings-service';
 
 @Component({
     imports: [FormsModule, ReactiveFormsModule],

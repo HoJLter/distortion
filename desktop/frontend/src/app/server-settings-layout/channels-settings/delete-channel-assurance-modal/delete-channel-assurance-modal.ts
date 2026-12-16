@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { ChannelsService } from '../../../../services/data-owners/channels-service';
+import { ChannelsService } from '../../../shared/services/data-owners/channels-service';
 
 @Component({
     imports: [FormsModule, ReactiveFormsModule],

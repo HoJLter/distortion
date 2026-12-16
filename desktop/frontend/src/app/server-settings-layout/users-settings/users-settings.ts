@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
-import { AssuranceModal } from '../../assurance-modal/assurance-modal';
-import { UsersService } from '../../../services/data-owners/users-service';
+import { AssuranceModal } from '../../shared/modal/assurance-modal/assurance-modal';
+import { UsersService } from '../../shared/services/data-owners/users-service';
 import { filter, switchMap } from 'rxjs';
 
 @Component({

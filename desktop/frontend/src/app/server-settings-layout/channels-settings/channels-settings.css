@@ -42,6 +42,7 @@ ul{
     min-height: 0;
     overflow-y: auto;
     scroll-behavior: smooth;
+
 }
 li:hover{
     background-color: var(--color-surface1);

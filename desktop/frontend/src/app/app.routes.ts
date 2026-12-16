@@ -12,11 +12,21 @@ import {ServerConnecting} from './shared/components/server-connecting/server-con
 import { WelcomeMessage } from './states/welcome-message/welcome-message';
 import { ServerUnselected } from './states/server-unselected/server-unselected';
 import { PlatformService } from './shared/services/data-owners/platform-service';
+import { SettingsModal } from './server-settings-layout/settings-modal';
 
 export const routes: Routes = [
     { path: 'server', component: ServerLayout, canActivate: [serverGuard, authGuard] },
-    { path: 'welcome', component: WelcomeMessage, canMatch: [() => inject(PlatformService).isElectron] },
-    { path: 'unselected', component: ServerUnselected, canMatch: [() => inject(PlatformService).isElectron]},
+    { path: 'settings', component: SettingsModal, canActivate: [serverGuard, authGuard] },
+    {
+        path: 'welcome',
+        component: WelcomeMessage,
+        canMatch: [() => inject(PlatformService).isElectron],
+    },
+    {
+        path: 'unselected',
+        component: ServerUnselected,
+        canMatch: [() => inject(PlatformService).isElectron],
+    },
     {
         path: 'auth',
         canActivate: [serverGuard],
