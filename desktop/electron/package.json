@@ -1,7 +1,13 @@
 {
   "name": "ordox",
   "version": "0.1.0",
-  "description": "",
+  "description": "Self-hosted messenger with text and voice channels",
+  "homepage": "https://github.com/HoJLter/ordox",
+  "author": {
+    "name": "HoJLter",
+    "email": "hojlter.work@gmail.com"
+  },
+
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc",
@@ -10,7 +16,6 @@
     "dist": "node scripts/build.mjs"
   },
   "keywords": [],
-  "author": "HoJLter",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
@@ -53,9 +58,14 @@
       "target": ["nsis", "portable"]
     },
     "mac": {
-      "icon": "src/assets/icon.png",
-      "target": ["dmg", "zip"],
-      "category": "public.app-category.social-networking"
+      "mac": {
+        "icon": "src/assets/icon.png",
+        "target": ["dmg", "zip"],
+        "category": "public.app-category.social-networking",
+        "extendInfo": {
+          "NSMicrophoneUsageDescription": "Ordox uses your microphone for voice channels."
+        }
+      }
     },
     "linux": {
       "icon": "src/assets/icon.png",
