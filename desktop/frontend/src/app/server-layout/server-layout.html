@@ -9,7 +9,16 @@
             <button (click)="toggleMembers()">Участники</button>
         </div>
 
-        <server-chat/>
+        @if (channelsLoaded()) {
+            @if (chatManager.selectedTextChannel()) {
+                <server-chat/>
+            } @else {
+                <div class="empty-chat" role="status">
+                    <h2>{{ channelsService.channels().length ? 'No text channels yet' : 'No channels yet' }}</h2>
+                    <p>Want to create one?</p>
+                </div>
+            }
+        }
     </main>
 
     <aside class="members-panel" [class.opened]="membersOpened()">
