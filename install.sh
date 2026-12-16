@@ -8,8 +8,7 @@ VERSION=$(git describe --tags --exact-match --match 'v[0-9]*' 2>/dev/null || ech
 echo "Installing Ordox ${VERSION}..."
 
 if [[ ! -f .env ]]; then
-    read -rp "Server domain: " DOMAIN
-    read -rp "Public IP: " EXTERNAL_IP
+    read -rp "Server domain (or IP): " DOMAIN
 
     PASSWORD=$(openssl rand -hex 32)
 
@@ -19,7 +18,6 @@ if [[ ! -f .env ]]; then
     sed -i \
         -e "s|^APP_VERSION=.*|APP_VERSION=${VERSION}|" \
         -e "s|^MESSENGER_DOMAIN=.*|MESSENGER_DOMAIN=${DOMAIN}|" \
-        -e "s|^WEBRTC_EXTERNAL_IP=.*|WEBRTC_EXTERNAL_IP=${EXTERNAL_IP}|" \
         -e "s|^DATABASE_PASSWORD=.*|DATABASE_PASSWORD=${PASSWORD}|" \
         .env
 fi
