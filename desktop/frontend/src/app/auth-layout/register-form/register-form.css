@@ -1,11 +1,26 @@
+:host {
+    display: flex;
+    height: 100%;
+    width: 100%;
+
+    justify-content: center;
+    align-items: center;
+}
+
 form {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
 
-    color: var(--color-text-muted);
+    background-color: var(--color-surface1);
+    width: 400px;
+    padding: 20px;
+    border-radius: 10px;
 
+    box-shadow: 0 0 100px 20px color-mix(in srgb, var(--color-primary) 20%, transparent);
+
+    color: var(--color-text-muted);
     gap: 20px;
 }
 
@@ -17,13 +32,7 @@ input {
     width: 200px;
 
     color: var(--color-text);
-    padding: 5px 20px 5px 20px;
-}
-
-.input-container{
-    display: flex;
-    flex-direction: column;
-    gap:5px
+    padding: 5px 20px;
 }
 
 button {
@@ -31,7 +40,6 @@ button {
     border-radius: 5px;
     background-color: var(--color-primary);
 
-    font-family: "prosto-one";
     font-size: 15px;
     color: var(--color-primary-soft);
 
@@ -43,7 +51,7 @@ button:hover {
     background-color: var(--color-primary-hover);
 }
 
-h1{
+h1 {
     text-align: center;
     color: var(--color-primary-soft);
 }
