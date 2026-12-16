@@ -1,5 +1,11 @@
 {
     debug
+    default_sni {$MESSENGER_DOMAIN}
+
+    cert_issuer acme {
+        dir https://acme-v02.api.letsencrypt.org/directory
+        profile shortlived
+    }
 }
 
 {$MESSENGER_DOMAIN} {
