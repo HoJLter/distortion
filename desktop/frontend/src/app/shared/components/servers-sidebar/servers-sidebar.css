@@ -10,16 +10,29 @@
     padding: 16px 2px;
 }
 .add-server-button {
-    display: grid;
-    place-items: center;
+    position: relative;
     cursor: pointer;
     width: 48px;
     height: 48px;
     color: white;
     border: 1px dashed #ffffffa6;
     border-radius: 50%;
-    font-size: 1.6rem;
+    font-size: 0;
     transition: var(--feedback);
+}
+.add-server-button::before,
+.add-server-button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 16px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+}
+.add-server-button::after {
+    transform: rotate(90deg);
 }
 .add-server-button:hover {
     background: var(--highlight);
