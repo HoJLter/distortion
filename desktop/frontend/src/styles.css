@@ -85,6 +85,9 @@ input{
     box-shadow: none;
 
 }
+button {
+    font-family: "prosto-one", sans-serif;
+}
 
 @font-face {
     font-family: 'prosto-one';
