@@ -39,7 +39,8 @@ type ServerConfig struct {
 }
 
 type WebRTCConfig struct {
-	UDPPort int `env:"WEBRTC_UDP_PORT"`
+	Domain  string `env:"MESSENGER_DOMAIN" env-default:"localhost"`
+	UDPPort int    `env:"WEBRTC_UDP_PORT" env-default:"50000"`
 }
 
 type Config struct {

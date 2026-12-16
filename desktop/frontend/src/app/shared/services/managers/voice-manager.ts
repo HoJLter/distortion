@@ -13,12 +13,7 @@ export class VoiceManager {
 
     async connect(channelUID: string) {
         this.connectionStatus.set("connecting");
-        const conn = new RTCPeerConnection({
-            iceServers: [
-                { urls: "stun:stun.cloudflare.com:3478" },
-                { urls: "stun:stun.l.google.com:19302" }
-            ]
-        });
+        const conn = new RTCPeerConnection();
         this.conn = conn;
 
         conn.ontrack = (event) => {

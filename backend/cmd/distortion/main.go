@@ -34,6 +34,7 @@ func main() {
 
 	api, err := voice.NewWebRTCAPI(cfg.WebRTC)
 	if err != nil {
+		slog.Error("Voice API setup failed", "err", err)
 		return
 	}
 	slog.Debug("Voice API setup success")
