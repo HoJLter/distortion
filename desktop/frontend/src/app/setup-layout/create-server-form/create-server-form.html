@@ -1,10 +1,10 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()">
-    <h1>Create server</h1>
+<form class="create-server-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <h1 class="form-title">Create server</h1>
 
     <input [formControl]="form.controls.host" placeholder="Server IP">
     <input [formControl]="form.controls.domain" placeholder="Server domain">
     <input [formControl]="form.controls.username" placeholder="Username">
     <input [formControl]="form.controls.password" type="password" placeholder="Password">
 
-    <button type="submit">Create</button>
+    <button class="form-submit" type="submit">Create</button>
 </form>

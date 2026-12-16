@@ -1,0 +1,94 @@
+.create-server-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 32px;
+
+    background-color: var(--color-surface0);
+    border: var(--border-width) var(--border-type) var(--color-border);
+    border-radius: 20px;
+
+    box-shadow: 0 24px 60px rgb(0 0 0 / 40%);
+}
+
+.form-title {
+    margin: 0 0 8px;
+
+    font-size: var(--server-header-font-size);
+    font-weight: 400;
+    color: var(--color-text);
+    text-align: center;
+}
+
+.create-server-form input {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 12px 16px;
+
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--color-text);
+
+    background-color: var(--color-surface1);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.create-server-form input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.create-server-form input:hover {
+    border-color: var(--color-surface3);
+}
+
+.create-server-form input:focus {
+    border-color: var(--color-primary-soft);
+    background-color: var(--color-surface2);
+}
+
+.form-submit {
+    margin-top: 8px;
+    padding: 12px 20px;
+
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--color-on-primary);
+
+    background-color: var(--color-primary);
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+
+    transition: background-color 0.15s ease;
+}
+
+.form-submit:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.form-submit:active {
+    background-color: var(--color-primary-active);
+}
+
+.form-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+:host {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 24px;
+    box-sizing: border-box;
+}
