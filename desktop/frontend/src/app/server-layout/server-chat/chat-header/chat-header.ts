@@ -13,7 +13,7 @@ export class ChatHeader {
         const channel = this.chatManager.selectedTextChannel()
 
         if (!channel) {
-            return "undefined"
+            return "Create a channel";
         }
 
         return channel.name;

@@ -12,4 +12,10 @@ import { ChannelsService } from '../../../shared/services/data-owners/channels-s
 })
 export class ChannelsBlock {
     channelsService = inject(ChannelsService);
+    chatManager = inject(ChatManager);
+    ngOnInit() {
+        if (this.channelsService.channels().length !== 0) {
+            this.chatManager.selectedTextChannel.set(this.channelsService.channels()[0]);
+        }
+    }
 }
