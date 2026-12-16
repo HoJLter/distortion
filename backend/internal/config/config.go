@@ -14,28 +14,28 @@ const (
 )
 
 type DatabaseConfig struct {
-	Host     string `yaml:"host" env:"DATABASE_HOST"`
-	Port     int    `yaml:"port" env:"DATABASE_PORT"`
-	User     string `yaml:"user" env:"DATABASE_USER"`
+	Host     string `yaml:"host" env:"DATABASE_HOST" env-default:"postgres"`
+	Port     int    `yaml:"port" env:"DATABASE_PORT" env-default:"5432"`
+	User     string `yaml:"user" env:"DATABASE_USER" env-default:"msgr"`
 	Password string `yaml:"password" env:"DATABASE_PASSWORD"`
-	Name     string `yaml:"name" env:"DATABASE_NAME"`
+	Name     string `yaml:"name" env:"DATABASE_NAME" env-default:"msgr_db"`
 }
 
 type RedisConfig struct {
-	Host string `env:"REDIS_HOST"`
-	Port int    `env:"REDIS_PORT"`
+	Host string `env:"REDIS_HOST" env-default:"redis"`
+	Port int    `env:"REDIS_PORT" env-default:"6379"`
 }
 
 type LoggingConfig struct {
-	Level     string     `yaml:"level" env:"LOGGER_LEVEL"`
-	Format    string     `yaml:"format" env:"LOGGER_FORMAT"`
-	AddSource bool       `yaml:"add_source" env:"LOGGER_ADD_SOURCE"`
-	JsonFile  string     `yaml:"json_file" env:"LOGGER_JSON_FILE"`
-	Type      LoggerType `yaml:"type" env:"LOGGER_TYPE"`
+	Level     string     `yaml:"level" env:"LOGGER_LEVEL" env-default:"DEBUG"`
+	Format    string     `yaml:"format" env:"LOGGER_FORMAT" env-default:"%Y-%M-%d"`
+	AddSource bool       `yaml:"add_source" env:"LOGGER_ADD_SOURCE" env-default:"false"`
+	JsonFile  string     `yaml:"json_file" env:"LOGGER_JSON_FILE" env-default:"logs.json"`
+	Type      LoggerType `yaml:"type" env:"LOGGER_TYPE" env-default:"text"`
 }
 
 type ServerConfig struct {
-	Port int `yaml:"port" env:"BACKEND_PORT"`
+	Port int `yaml:"port" env:"BACKEND_PORT" env-default:"8080"`
 }
 
 type WebRTCConfig struct {
