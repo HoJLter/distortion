@@ -7,7 +7,6 @@
     "name": "HoJLter",
     "email": "hojlter.work@gmail.com"
   },
-
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc",
@@ -58,13 +57,11 @@
       "target": ["nsis", "portable"]
     },
     "mac": {
-      "mac": {
-        "icon": "src/assets/icon.png",
-        "target": ["dmg", "zip"],
-        "category": "public.app-category.social-networking",
-        "extendInfo": {
-          "NSMicrophoneUsageDescription": "Ordox uses your microphone for voice channels."
-        }
+      "icon": "src/assets/icon.png",
+      "target": ["dmg", "zip"],
+      "category": "public.app-category.social-networking",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Ordox uses your microphone for voice channels."
       }
     },
     "linux": {
