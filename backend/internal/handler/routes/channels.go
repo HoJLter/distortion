@@ -163,10 +163,12 @@ func SetupChannelsRouter(parentRouter chi.Router, h *Handler) {
 	parentRouter.Mount("/channels", channelsRouter)
 
 	channelsRouter.Get("/", h.getChannels)
-	channelsRouter.Post("/", h.createChannel)
-
-	channelsRouter.Patch("/{channel_uid}", h.renameChannel)
-	channelsRouter.Delete("/{channel_uid}", h.deleteChannel)
-
 	channelsRouter.Get("/{channel_uid}/messages", h.getMessages)
+
+	channelsRouter.Group(func(admin chi.Router) {
+		admin.Use(h.AccessMiddleware(repository.AdminRole))
+		admin.Post("/", h.createChannel)
+		admin.Patch("/{channel_uid}", h.renameChannel)
+		admin.Delete("/{channel_uid}", h.deleteChannel)
+	})
 }

@@ -1,7 +1,6 @@
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 import { inject } from '@angular/core';
-import {map} from "rxjs";
 import { ServersManager } from '../managers/servers-manager';
 import { PlatformService } from '../data-owners/platform-service';
 
@@ -12,6 +11,10 @@ export const authGuard: CanActivateFn = () => {
 
     return authService.isAuthenticated() ? true : router.createUrlTree(['/auth/login'])
 }
+
+export const adminGuard: CanActivateFn = () => {
+    return inject(AuthService).isAdmin() || inject(Router).createUrlTree(['/server']);
+};
 
 export const serverGuard: CanActivateFn = () => {
     let platform = inject(PlatformService)

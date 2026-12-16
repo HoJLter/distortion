@@ -32,6 +32,7 @@ export class AuthService {
         );
     }
 
+    public readonly isAdmin = computed(() => this.currentUser()?.role === 'admin');
     public isAuthenticated = computed(() => this.currentUser() != null);
 
     public me(): Observable<GetUserResponse> {
