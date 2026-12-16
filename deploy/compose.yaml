@@ -1,10 +1,23 @@
 services:
   backend:
     build: ../backend
-    image: ghcr.io/${GITHUB_OWNER}/ordox-backend:${APP_VERSION}
+    image: ghcr.io/hojlter/ordox-backend:${APP_VERSION}
     restart: unless-stopped
-    env_file:
-      - .env
+    environment:
+      BACKEND_PORT: "8080"
+      REDIS_HOST: "${REDIS_HOST:-redis}"
+      REDIS_PORT: "${REDIS_PORT:-6379}"
+      DATABASE_HOST: "${DATABASE_HOST:-postgres}"
+      DATABASE_PORT: "${DATABASE_PORT:-5432}"
+      LOGGER_LEVEL: "${LOGGER_LEVEL:-DEBUG}"
+      LOGGER_FORMAT: "${LOGGER_FORMAT:-%Y-%M-%d}"
+      LOGGER_ADD_SOURCE: "${LOGGER_ADD_SOURCE:-false}"
+      LOGGER_JSON_FILE: "${LOGGER_JSON_FILE:-logs.json}"
+      LOGGER_TYPE: "${LOGGER_TYPE:-text}"
+      WEBRTC_UDP_PORT: ${WEBRTC_UDP_PORT}
+      DATABASE_USER: ${DATABASE_USER:-msgr}
+      DATABASE_NAME: ${DATABASE_NAME:-msgr_db}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Run install.sh or set DATABASE_PASSWORD}
     networks:
       internal:
       public:
@@ -21,9 +34,9 @@ services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_USER: ${DATABASE_USER}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
-      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: ${DATABASE_USER:-msgr}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Run install.sh or set DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME:-msgr_db}
     networks:
       internal:
     volumes:
@@ -44,7 +57,7 @@ services:
 
   nginx:
     build: ../desktop/frontend
-    image: ghcr.io/${GITHUB_OWNER}/ordox-frontend:${APP_VERSION}
+    image: ghcr.io/hojlter/ordox-frontend:${APP_VERSION}
     restart: unless-stopped
     networks:
       internal:
@@ -57,8 +70,8 @@ services:
     ports:
       - "443:443"
       - "80:80"
-    env_file:
-      - .env
+    environment:
+      MESSENGER_DOMAIN: ${MESSENGER_DOMAIN}
     networks:
       public:
       internal:
@@ -72,7 +85,7 @@ services:
       - ./migrations:/migrations:ro
     environment:
       GOOSE_DRIVER: postgres
-      GOOSE_DBSTRING: postgres://${DATABASE_USER}:${DATABASE_PASSWORD}@postgres:5432/${DATABASE_NAME}?sslmode=disable
+      GOOSE_DBSTRING: postgres://${DATABASE_USER:-msgr}:${DATABASE_PASSWORD:?Run install.sh or set DATABASE_PASSWORD}@postgres:5432/${DATABASE_NAME:-msgr_db}?sslmode=disable
       GOOSE_MIGRATION_DIR: /migrations
     command: ["up"]
     depends_on:

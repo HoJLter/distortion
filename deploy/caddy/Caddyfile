@@ -10,10 +10,10 @@
 
 {$MESSENGER_DOMAIN} {
     handle /api/* {
-        reverse_proxy {$BACKEND_HOST}:{$BACKEND_PORT}
+        reverse_proxy backend:8080
     }
 
     handle {
-        reverse_proxy {$FRONTEND_HOST}:{$FRONTEND_PORT}
+        reverse_proxy nginx:8080
     }
 }
