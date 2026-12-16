@@ -1,4 +1,4 @@
-import {inject, Service} from '@angular/core';
+import {inject, Service, signal, WritableSignal } from '@angular/core';
 import {WebrtcSignalingService} from '../transport/webrtc-signaling-service';
 import {WSMessage} from '../../data/dto-models/websocket.models';
 import {Subscription} from 'rxjs';
@@ -8,10 +8,11 @@ export class VoiceManager {
     private conn: RTCPeerConnection | null = null;
     private signaling = inject(WebrtcSignalingService);
     private microphone: MediaStream | null = null;
-
+    connectionStatus: WritableSignal<undefined | RTCPeerConnectionState> = signal(undefined);
     private signalingSubscription: Subscription | null = null;
 
     async connect(channelUID: string) {
+        this.connectionStatus.set("connecting");
         const conn = new RTCPeerConnection({
             iceServers: [
                 { urls: "stun:stun.cloudflare.com:3478" },
@@ -37,6 +38,7 @@ export class VoiceManager {
 
         conn.onconnectionstatechange = () => {
             console.log('Client WebRTC state:', conn.connectionState);
+            this.connectionStatus.set(conn.connectionState);
         };
         try {
             await this.signaling.connect();
@@ -117,14 +119,11 @@ export class VoiceManager {
                     sdp: conn.localDescription!,
                 },
             });
-            return true;
         } catch (error) {
             console.error('Voice connection failed:', error);
             this.disconnect();
-            return false;
         }
-
-
+        return this.connectionStatus();
     }
 
     disconnect() {

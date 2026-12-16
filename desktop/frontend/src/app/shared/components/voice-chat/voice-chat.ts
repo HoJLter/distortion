@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ChatManager } from '../../services/managers/chat-manager';
+import { VoiceManager } from '../../services/managers/voice-manager';
 
 @Component({
     imports: [],
@@ -9,8 +10,23 @@ import { ChatManager } from '../../services/managers/chat-manager';
 })
 export class VoiceChat {
     chatManager = inject(ChatManager);
+    voiceManager = inject(VoiceManager);
 
     leave() {
         this.chatManager.leaveVoiceChannel()
+    }
+    getState() {
+        switch (this.voiceManager.connectionStatus()) {
+            case "connecting":
+                return '🟡';
+            case "failed":
+            case "closed":
+                return '🔴';
+            case "connected":
+                return '🟢';
+            default:
+                return '⚪';
+        }
+
     }
 }

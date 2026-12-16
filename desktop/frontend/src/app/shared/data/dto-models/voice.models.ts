@@ -16,3 +16,8 @@ export interface VoiceSdpDTO {
     type: 'offer' | 'answer';
     sdp: string;
 }
+
+export interface VoiceStateDTO {
+    channel_uid: string;
+    state: string;
+}

@@ -7,7 +7,7 @@ import { filter, finalize, map, Observable, tap } from 'rxjs';
 import { WebsocketService, WSMessageType } from '../transport/websocket-service';
 import { ChannelModel } from '../../data/models/channel.models';
 import { AuthService } from '../auth/auth.service';
-import { VoiceManager } from './voiceManager';
+import { VoiceManager } from './voice-manager';
 import { ChannelsService } from '../data-owners/channels-service';
 
 
@@ -50,12 +50,8 @@ export class ChatManager {
     }
     selectVoiceChannel(channel: ChannelModel) {
         this.voiceService.disconnect();
-
-        this.voiceService.connect(channel.uid).then((status) => {
-            if (status) {
-                this.selectedVoiceChannel.set(channel);
-            }
-        });
+        this.selectedVoiceChannel.set(channel);
+        this.voiceService.connect(channel.uid).catch(error => console.log(error));
     }
 
     leaveVoiceChannel() {

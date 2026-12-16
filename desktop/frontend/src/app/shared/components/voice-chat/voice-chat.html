@@ -1,5 +1,6 @@
 @if (chatManager.selectedVoiceChannel() != undefined) {
     <div class="container" (click)="leave()">
+        <span>{{getState()}}</span>
         <span>
             Current voice chat: {{chatManager.selectedVoiceChannel()!.name}}
         </span>

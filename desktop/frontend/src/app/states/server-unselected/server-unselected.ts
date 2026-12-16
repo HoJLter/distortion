@@ -1,5 +1,5 @@
 import {Component, inject} from '@angular/core';
-import { VoiceManager } from '../../shared/services/managers/voiceManager';
+import { VoiceManager } from '../../shared/services/managers/voice-manager';
 
 @Component({
     imports: [],
