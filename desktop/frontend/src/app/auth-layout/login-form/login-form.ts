@@ -20,11 +20,12 @@ export class LoginForm {
     });
 
     onSubmit() {
-        const raw = this.form.getRawValue();
-        const data: LoginRequest = {
-            username: raw.username,
-            password: raw.password,
-        };
+        if (this.form.invalid) {
+            this.form.markAllAsTouched();
+            return;
+        }
+
+        const data: LoginRequest = this.form.getRawValue();
 
         this.authService.login(data).subscribe({
             next: (res) => {
@@ -33,7 +34,7 @@ export class LoginForm {
                 } else {
                     alert('error while logging in');
                 }
-            }
-        })
+            },
+        });
     }
 }

@@ -1,7 +1,7 @@
 import { Component, inject, Input, signal } from '@angular/core';
 import { CreateChannelModal } from '../../../server-settings-layout/channels-settings/create-channel-modal/create-channel-modal';
 import { MatDialog } from '@angular/material/dialog';
-import {SettingsModal} from "../../../server-settings-layout/settings-modal";
+import {SettingsLayout} from "../../../server-settings-layout/settings-layout";
 import {Dialog} from "@angular/cdk/dialog";
 import { AuthService } from '../../../shared/services/auth/auth.service';
 import { authGuard } from '../../../shared/services/auth/auth.guard';

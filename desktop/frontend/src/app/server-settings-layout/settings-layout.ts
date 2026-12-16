@@ -8,10 +8,10 @@ import { Router } from '@angular/router';
 @Component({
     imports: [UsersSettings, ChannelsSettings, UndefinedSettings, ServerSettings],
     selector: 'settings-modal',
-    styleUrl: './settings-modal.css',
-    templateUrl: './settings-modal.html',
+    styleUrl: './settings-layout.css',
+    templateUrl: './settings-layout.html',
 })
-export class SettingsModal {
+export class SettingsLayout {
     selectedTab: WritableSignal<string> = signal<string>('undefined');
     route = inject(Router);
     close() {

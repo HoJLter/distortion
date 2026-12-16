@@ -22,6 +22,11 @@ export class RegisterForm {
 
     onSubmit() {
         const raw = this.form.getRawValue();
+        if (this.form.invalid) {
+            this.form.markAllAsTouched();
+            return;
+        }
+
         const data: RegisterRequest = {
             username: raw.username,
             password: raw.password,

@@ -1,56 +1,93 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { ServerLayout } from './server-layout/server-layout';
-import { AuthLayout } from './auth-layout/auth-layout';
 import { authGuard, serverGuard } from './shared/services/auth/auth.guard';
-import {RegisterForm} from "./auth-layout/register-form/register-form";
-import {LoginForm} from "./auth-layout/login-form/login-form";
-import {SetupLayout} from './setup-layout/setup-layout';
-import {CreateServerForm} from './setup-layout/create-server-form/create-server-form';
-import {JoinServerForm} from './setup-layout/join-server-form/join-server-form';
-import {inject} from '@angular/core';
-import {ServerConnecting} from './shared/components/server-connecting/server-connecting';
-import { WelcomeMessage } from './states/welcome-message/welcome-message';
-import { ServerUnselected } from './states/server-unselected/server-unselected';
 import { PlatformService } from './shared/services/data-owners/platform-service';
-import { SettingsModal } from './server-settings-layout/settings-modal';
+
+const electronGuard = () => inject(PlatformService).isElectron;
 
 export const routes: Routes = [
-    { path: 'server', component: ServerLayout, canActivate: [serverGuard, authGuard] },
-    { path: 'settings', component: SettingsModal, canActivate: [serverGuard, authGuard] },
+    {
+        path: 'server',
+        canActivate: [serverGuard, authGuard],
+        loadComponent: () => import('./server-layout/server-layout').then((m) => m.ServerLayout),
+    },
+    {
+        path: 'settings',
+        canActivate: [serverGuard, authGuard],
+        loadComponent: () =>
+            import('./server-settings-layout/settings-layout').then((m) => m.SettingsLayout),
+    },
     {
         path: 'welcome',
-        component: WelcomeMessage,
-        canMatch: [() => inject(PlatformService).isElectron],
+        canMatch: [electronGuard],
+        loadComponent: () =>
+            import('./states/welcome-message/welcome-message').then((m) => m.WelcomeMessage),
     },
     {
         path: 'unselected',
-        component: ServerUnselected,
-        canMatch: [() => inject(PlatformService).isElectron],
+        canMatch: [electronGuard],
+        loadComponent: () =>
+            import('./states/server-unselected/server-unselected').then((m) => m.ServerUnselected),
     },
     {
         path: 'auth',
         canActivate: [serverGuard],
-        component: AuthLayout,
+        loadComponent: () => import('./auth-layout/auth-layout').then((m) => m.AuthLayout),
         children: [
-            { path: '', redirectTo: 'login', pathMatch: 'full' },
-            { path: 'login', component: LoginForm },
-            { path: 'register', component: RegisterForm },
+            {
+                path: '',
+                redirectTo: 'login',
+                pathMatch: 'full',
+            },
+            {
+                path: 'login',
+                loadComponent: () =>
+                    import('./auth-layout/login-form/login-form').then((m) => m.LoginForm),
+            },
+            {
+                path: 'register',
+                loadComponent: () =>
+                    import('./auth-layout/register-form/register-form').then((m) => m.RegisterForm),
+            },
         ],
     },
     {
         path: 'server-setup',
-        component: SetupLayout,
-        canMatch: [() => inject(PlatformService).isElectron],
+        canMatch: [electronGuard],
+        loadComponent: () => import('./setup-layout/setup-layout').then((m) => m.SetupLayout),
         children: [
-            { path: '', redirectTo: 'join', pathMatch: 'full' },
-            { path: 'join', component: JoinServerForm },
-            { path: 'create', component: CreateServerForm },
+            {
+                path: '',
+                redirectTo: 'join',
+                pathMatch: 'full',
+            },
+            {
+                path: 'join',
+                loadComponent: () =>
+                    import('./setup-layout/join-server-form/join-server-form').then(
+                        (m) => m.JoinServerForm,
+                    ),
+            },
+            {
+                path: 'create',
+                loadComponent: () =>
+                    import('./setup-layout/create-server-form/create-server-form').then(
+                        (m) => m.CreateServerForm,
+                    ),
+            },
         ],
     },
     {
         path: 'connecting',
-        component: ServerConnecting,
-        canMatch: [() => inject(PlatformService).isElectron],
+        canMatch: [electronGuard],
+        loadComponent: () =>
+            import('./shared/components/server-connecting/server-connecting').then(
+                (m) => m.ServerConnecting,
+            ),
     },
-    { path: '**', redirectTo: 'server', pathMatch: 'full' },
+    {
+        path: '**',
+        redirectTo: 'server',
+        pathMatch: 'full',
+    },
 ];

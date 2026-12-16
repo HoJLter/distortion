@@ -1,0 +1,144 @@
+:host {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.container {
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    overflow: hidden;
+    width: 100%;
+}
+
+.settings-list-container {
+    width: 320px;
+    padding: 40px 20px 0 20px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    overflow-y: auto;
+
+    border: var(--border-width) var(--border-type) var(--color-border);
+    border-bottom-width: 0;
+    border-top-width: 0;
+    border-radius: 0 15px 15px 0;
+    background-color: var(--color-surface1);
+}
+
+.settings-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+}
+
+button {
+    border: none;
+    font-size: 15px;
+    width: 100%;
+    padding: 5px 0;
+    border-radius: 5px;
+}
+
+button:hover {
+    cursor: pointer;
+}
+
+.settings-content {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 40px 20px 0 20px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.settings-content > * {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Планшеты */
+
+@media (max-width: 1000px) {
+    .settings-list-container {
+        width: 240px;
+    }
+}
+
+/* Мобильные устройства */
+
+@media (max-width: 767px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .settings-list-container {
+        width: 100%;
+        padding: 15px;
+
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: center;
+        gap: 10px;
+
+        border-radius: 0 0 15px 15px;
+    }
+
+    .settings-list:first-child {
+        display: contents;
+    }
+
+    .settings-list:first-child h2 {
+        grid-column: 1 / 3;
+        grid-row: 1;
+        margin: 0;
+    }
+
+    .settings-list:last-child {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .settings-content {
+        width: 100%;
+        padding: 15px;
+    }
+
+    .settings-content > * {
+        width: 100%;
+    }
+
+    button {
+        padding: 8px 0;
+    }
+}
+
+@media (max-width: 360px) {
+    .settings-list-container {
+        padding: 10px;
+        gap: 5px;
+    }
+
+    .settings-content {
+        padding: 10px;
+    }
+
+    button {
+        font-size: 13px;
+    }
+}

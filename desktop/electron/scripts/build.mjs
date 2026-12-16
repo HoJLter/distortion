@@ -21,6 +21,6 @@ execSync('npm run build', {
     stdio: 'inherit'
 });
 
-execSync('npx electron-builder --win', {
+execSync(`npx electron-builder --config.extraMetadata.version=${version}`, {
     stdio: 'inherit'
 });

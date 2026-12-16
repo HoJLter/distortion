@@ -55,3 +55,49 @@ li:hover{
     flex-direction: column;
     overflow: hidden;
 }
+
+:host {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+ul {
+    padding: 0;
+    margin: 0;
+}
+
+.item-container {
+    align-items: center;
+    gap: 10px;
+    overflow-wrap: anywhere;
+}
+
+.controls {
+    flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+    :host {
+        width: 100%;
+    }
+
+    .item-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .controls {
+        gap: 10px;
+    }
+
+    .controls button {
+        flex: 1;
+        padding: 8px 5px;
+    }
+
+    li {
+        padding: 10px 5px 0 5px;
+    }
+}

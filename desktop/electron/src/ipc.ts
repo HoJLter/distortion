@@ -2,7 +2,6 @@ import {ipcMain, app, BrowserWindow} from 'electron'
 import {configAddServer, configRemoveServer, loadConfig} from "./storage/storage";
 import {CreateServerRequest, ServerModel} from "./models/models";
 import {pathToFileURL} from "node:url";
-import {DeploymentService} from "./deployment/deployment-service";
 import path from "node:path";
 
 
@@ -88,7 +87,6 @@ ipcMain.handle('create-server', async (event, request: CreateServerRequest) => {
         throw new Error('Invalid sender');
     }
 
-    const deploymentService = new DeploymentService();
-
-    await deploymentService.deploy(request);
+    // const deploymentService = new DeploymentService();
+    // await deploymentService.deploy(request);
 });

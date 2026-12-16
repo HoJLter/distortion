@@ -8,7 +8,13 @@ main() {
 
     git fetch origin --tags
 
-    VERSION=$(git tag -l | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+    VERSION=$(git tag -l | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+
+    if [[ -z "$VERSION" ]]; then
+        echo "No releases found."
+        exit 1
+    fi
+
     CURRENT_VERSION=$(grep '^APP_VERSION=' deploy/.env | cut -d '=' -f2)
 
     echo "Current version: ${CURRENT_VERSION}"

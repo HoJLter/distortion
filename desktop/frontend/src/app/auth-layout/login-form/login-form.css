@@ -20,6 +20,10 @@ input {
     padding: 5px 20px 5px 20px;
 }
 
+input.ng-invalid.ng-touched {
+    border: 1px solid var(--color-error);
+}
+
 .input-container{
     display: flex;
     flex-direction: column;
