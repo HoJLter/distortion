@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthService } from '../../shared/services/auth/auth.service';
 import { ServersManager } from '../../shared/services/managers/servers-manager';
 
 @Component({
@@ -10,6 +12,8 @@ import { ServersManager } from '../../shared/services/managers/servers-manager';
 })
 export class JoinServerForm {
     private serversManager = inject(ServersManager);
+    private router = inject(Router);
+    private authService = inject(AuthService);
 
     form = new FormGroup({
         domain: new FormControl('', { nonNullable: true }),
@@ -17,10 +21,15 @@ export class JoinServerForm {
 
     async onSubmit() {
         const domain = this.form.controls.domain;
-        const server = { domain: domain.value.trim(), port: 443 };
+        const server = { domain: domain.value.trim().toLowerCase(), port: 443 };
 
         if (!await this.serversManager.addServer(server)) {
             domain.setErrors({ duplicate: true });
+            return;
         }
+
+        this.authService.currentUser.set(null);
+        this.serversManager.selectServer(server);
+        await this.router.navigate(['/auth/login'], { replaceUrl: true });
     }
 }
