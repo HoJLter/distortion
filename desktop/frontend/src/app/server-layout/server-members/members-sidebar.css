@@ -11,6 +11,6 @@
     border-bottom: none;
     border-top: none;
     border-right: none;
-
-    overflow-y: scroll
+    display: flex;
+    min-height: 0;
 }
