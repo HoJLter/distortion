@@ -1,9 +1,11 @@
 import {computed, inject, Service, signal} from '@angular/core';
+import { Router } from '@angular/router';
 import {ServerModel} from '../../data/models/desktop-app.models';
 import { PlatformService } from '../data-owners/platform-service';
 
 @Service()
 export class ServersManager {
+    private readonly router = inject(Router);
     private platform = inject(PlatformService);
 
     readonly knownServers = signal<ServerModel[]>([])
@@ -85,6 +87,8 @@ export class ServersManager {
 
         if (current && matches(current)) {
             this.currentServer.set(null);
+            const destination = this.knownServers().length === 0 ? '/welcome' : '/unselected';
+            await this.router.navigateByUrl(destination, { replaceUrl: true });
         }
     }
 }
