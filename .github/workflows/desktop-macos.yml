@@ -1,0 +1,51 @@
+name: Build Ordox macOS
+run-name: Build Ordox macOS ARM64 (${{ inputs.tag }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v2.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install frontend dependencies
+        working-directory: desktop/frontend
+        run: npm ci
+
+      - name: Install Electron dependencies
+        working-directory: desktop/electron
+        run: npm ci
+
+      - name: Build ARM64 disk image
+        working-directory: desktop/electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          test "$(node -p process.arch)" = arm64
+          npm pkg set --json 'build.mac.target=["dmg"]'
+          npm pkg set 'build.mac.artifactName=ordox-${version}-macos-arm64.dmg'
+          npm run dist
+
+      - name: Upload macOS disk image
+        uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          if-no-files-found: error
+          path: desktop/electron/release/ordox-*-macos-arm64.dmg
