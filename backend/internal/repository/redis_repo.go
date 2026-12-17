@@ -27,7 +27,7 @@ func (r RedisRepository) CreateSession(ctx context.Context, userUID string) (str
 		return "", fmt.Errorf("error while generating random bytes: %w", err)
 	}
 
-	err = r.rdb.Set(ctx, "session:"+sessionUID, userUID, 30*time.Minute).Err()
+	err = r.rdb.Set(ctx, "session:"+sessionUID, userUID, 30*24*time.Hour).Err()
 	if err != nil {
 		return "", fmt.Errorf("error while set: %w", err)
 	}
