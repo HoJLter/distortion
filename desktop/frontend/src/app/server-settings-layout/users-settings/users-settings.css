@@ -1,5 +1,5 @@
 @import '../section.css';
-.controls button:first-child {
+.controls button.ban {
     color: var(--color-error);
     background: var(--danger);
 }

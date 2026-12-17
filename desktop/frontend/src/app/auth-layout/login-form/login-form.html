@@ -1,5 +1,5 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()">
-    <h1>Logging in</h1>
+<form (input)="errorMessage.set('')" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <h1>Log in</h1>
 
     <div class="input-container">
         <label for="username">Username</label>
@@ -7,8 +7,11 @@
     </div>
     <div class="input-container">
         <label for="password">Password</label>
-        <input type="password" id="password" placeholder="password" [formControl]="form.controls.password">
+        <input type="password" id="password" placeholder="Password" [formControl]="form.controls.password">
     </div>
-    <a routerLink="/auth/register">or register a new account</a>
-    <button type="submit"> Join </button>
+    <a routerLink="/auth/register">Create an account</a>
+    @if (errorMessage()) {
+        <div class="form-error" role="alert">{{ errorMessage() }}</div>
+    }
+    <button type="submit"> Log in </button>
 </form>

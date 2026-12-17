@@ -21,13 +21,16 @@ export class ProfileModal {
         this.username.set(user?.username ? user.username : 'undefined');
     }
 
-    logout(){
+    readonly logoutFailed = signal(false);
+
+    logout() {
+        this.logoutFailed.set(false);
         this.authService.logout().subscribe({
-            next: (data) => {
+            next: () => {
                 this.router.navigate(['/auth/login']);
                 this.dialogRef.close();
             },
-            error: () => alert('error while logout'),
+            error: () => this.logoutFailed.set(true),
         });
     }
 }

@@ -10,7 +10,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 })
 export class ChatInput {
     chatManager: ChatManager = inject(ChatManager);
-    chatInput: FormControl = new FormControl();
+    chatInput = new FormControl('', { nonNullable: true });
     selectedChannel = computed((): string => {
         const channel = this.chatManager.selectedTextChannel();
         if (!channel) {
@@ -20,6 +20,7 @@ export class ChatInput {
     })
 
     sendMessage() {
+        if (!this.chatInput.value.trim()) return;
         this.chatManager.sendMessage(this.chatInput.value);
         this.chatInput.reset();
     }

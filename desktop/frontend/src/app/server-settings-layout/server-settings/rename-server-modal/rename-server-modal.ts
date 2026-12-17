@@ -19,6 +19,13 @@ export class RenameServerModal {
     channelUID: string = inject<string>(DIALOG_DATA);
 
     onSubmit() {
+        const name = this.form.controls['server_name'];
+        name.setValue(name.value.trim());
+        if (this.form.invalid) {
+            this.form.markAllAsTouched();
+            return;
+        }
+
         this.settingsService.renameServer(this.form.controls['server_name'].value).subscribe((response) => {
             console.log('Server has been renamed', response);
             this.dialogRef.close(true);
