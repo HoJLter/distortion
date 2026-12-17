@@ -4,19 +4,6 @@
 
 Браузер и Electron используют один Angular-фронтенд. Для запуска нужны Node.js 24.15+ ветки 24 и npm 11.
 
-Чтобы переключать интерфейс в браузере, добавьте в объект [mockElectronAPI](../desktop/frontend/src/mocks/electron-api.mock.ts) заглушку `async createServer() {},`. В [main.ts](../desktop/frontend/src/main.ts) удалите статический импорт `appConfig` и замените функцию `main` следующей.
-
-```ts
-async function main() {
-    if (isDevMode() && location.search.includes('electron') && !window.electronAPI) {
-        window.electronAPI = mockElectronAPI;
-    }
-
-    const { appConfig } = await import('./app/app.config');
-    await bootstrapApplication(App, appConfig);
-}
-```
-
 Запустите из корня проекта.
 
 ```bash
@@ -26,9 +13,11 @@ npm start
 ```
 
 - [localhost:4200](http://localhost:4200) — веб-версия.
-- [localhost:4200/?electron](http://localhost:4200/?electron) — интерфейс Electron в браузере.
+- [localhost:4200/?electron](http://localhost:4200/?electron) — интерфейс Electron в браузере, только в режиме разработки.
 
-Для входа и чата нужен работающий бэкенд. Чтобы открыть настоящее окно Electron, оставьте Angular запущенным и выполните в другом терминале из корня проекта `cd desktop/electron && npm ci && npm run dev`.
+В режиме предпросмотра список серверов сбрасывается при перезагрузке, развёртывание отключено. Для входа и чата нужен работающий бэкенд.
+
+Чтобы открыть настоящее окно Electron, оставьте Angular запущенным и выполните в другом терминале из корня проекта `cd desktop/electron && npm ci && npm run dev`.
 
 ## Вся система через Docker Compose
 

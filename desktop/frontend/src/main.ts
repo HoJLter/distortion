@@ -1,20 +1,17 @@
+import { isDevMode } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
 import { App } from './app/app';
-import {isDevMode} from '@angular/core';
-import { mockElectronAPI } from './mocks/electron-api.mock';
-
-// если че можно расскомитить для включения версии электрон
-// if (!window.electronAPI) {
-//     window.electronAPI = mockElectronAPI;
-// }
 
 async function main() {
-    // if (isDevMode()) {
-    //     const { worker } = await import('./mocks/browser');
-    //     await worker.start();
-    // }
+    if (isDevMode() && !window.electronAPI && new URLSearchParams(location.search).has('electron')) {
+        const { mockElectronAPI } = await import('./mocks/electron-api.mock');
+        window.electronAPI = mockElectronAPI;
+        // Hash-маршруты разрешаются относительно <base>. Сохраняем ?electron при навигации.
+        document.querySelector('base')?.setAttribute('href', location.pathname + location.search);
+    }
 
+    // appConfig выбирает режим маршрутизации при загрузке модуля.
+    const { appConfig } = await import('./app/app.config');
     await bootstrapApplication(App, appConfig);
 }
 
