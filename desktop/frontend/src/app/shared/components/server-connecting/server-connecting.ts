@@ -18,12 +18,10 @@ export class ServerConnecting {
     constructor() {
         effect((onCleanup) => {
             const server = this.server();
-            const retry = this.attempt();
+            this.attempt();
             if (!server) return;
 
             untracked(() => {
-                // Browser startup has already checked this session.
-                if (!window.electronAPI && !retry && this.failed()) return;
                 this.auth.currentUser.set(null);
                 const request = this.auth.restoreSession().subscribe(authenticated => {
                     if (server !== this.server() || this.failed()) return;

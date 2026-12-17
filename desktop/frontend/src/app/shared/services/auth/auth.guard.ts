@@ -9,10 +9,12 @@ export const authGuard: CanActivateFn = () => {
     const authService = inject(AuthService)
     const router = inject(Router);
 
-    if (!authService.isAuthenticated() && authService.connectionFailed()) {
+    if (authService.isAuthenticated()) return true;
+
+    if (inject(PlatformService).isElectron && authService.connectionFailed()) {
         return router.createUrlTree(['/connecting']);
     }
-    return authService.isAuthenticated() ? true : router.createUrlTree(['/auth/login'])
+    return router.createUrlTree(['/auth/login']);
 }
 
 export const adminGuard: CanActivateFn = () => {
