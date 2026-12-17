@@ -42,6 +42,12 @@
                             ],
                             "outputHashing": "all"
                         },
+                        "electron-preview": {
+                            "browser": "src/main.electron-preview.ts",
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        },
                         "development": {
                             "optimization": false,
                             "extractLicenses": false,
@@ -58,6 +64,10 @@
                     "configurations": {
                         "production": {
                             "buildTarget": "ordox:build:production"
+                        },
+                        "electron-preview": {
+                            "buildTarget": "ordox:build:electron-preview",
+                            "port": 4201
                         },
                         "development": {
                             "buildTarget": "ordox:build:development"
