@@ -21,7 +21,7 @@ export class ApiService {
     private httpClient = inject(HttpClient);
     private serverIP = inject(ServersManager).httpOrigin;
 
-    renameServer(data: UpdateServerSettingsRequest): Observable<void> {
+    updateServerSettings(data: UpdateServerSettingsRequest): Observable<void> {
         return this.httpClient.patch<void>(`${this.serverIP()}/api/settings`, data);
     }
 
@@ -31,7 +31,7 @@ export class ApiService {
 
     me(): Observable<GetUserResponse> {
         console.log('me db called');
-        return this.httpClient.get<GetUserResponse>(`${this.serverIP()}/api/auth/me`, {});
+        return this.httpClient.get<GetUserResponse>(`${this.serverIP()}/api/auth/me`, { timeout: 10000 });
     }
 
     login(request: LoginRequest): Observable<Object> {

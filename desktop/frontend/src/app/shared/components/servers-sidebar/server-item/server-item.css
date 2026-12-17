@@ -30,3 +30,7 @@ button {
 button:hover {
     background: var(--danger);
 }
+
+.server-icon.active {
+    box-shadow: 0 0 0 2px var(--accent), 0 0 16px #85e3ff44;
+}

@@ -1,8 +1,8 @@
 <div class="container">
     <h2>Delete channel</h2>
     <form (ngSubmit)="onSubmit()">
-        <label>Are you sure?</label>
-        <button class="confirm" type="submit">Yes</button>
-        <button (click)="this.dialogRef.close(false)">No, go back</button>
+        <p>Deleting this channel will permanently delete all its messages. This cannot be undone.</p>
+        <button class="confirm" type="submit">Delete channel</button>
+        <button type="button" (click)="this.dialogRef.close(false)">No, go back</button>
     </form>
 </div>

@@ -80,6 +80,7 @@ export const routes: Routes = [
     {
         path: 'connecting',
         canMatch: [electronGuard],
+        canActivate: [serverGuard],
         loadComponent: () =>
             import('./shared/components/server-connecting/server-connecting').then(
                 (m) => m.ServerConnecting,

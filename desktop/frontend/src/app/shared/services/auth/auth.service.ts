@@ -10,10 +10,14 @@ export class AuthService {
     apiService = inject(ApiService);
     public readonly currentUser = signal<UserModel | null>(null);
 
+    readonly connectionFailed = signal(false);
+
     public restoreSession(): Observable<boolean> {
+        this.connectionFailed.set(false);
         return this.updateCurrentUser().pipe(
             map(() => true),
-            catchError(() => {
+            catchError((error) => {
+                this.connectionFailed.set(error.status !== 401);
                 this.currentUser.set(null);
                 return of(false);
             }),
@@ -43,7 +47,6 @@ export class AuthService {
         return this.apiService.register(data).pipe(
             switchMap(() => this.updateCurrentUser()),
             map(() => true),
-            catchError(() => of(false)),
         );
     }
 
@@ -51,7 +54,6 @@ export class AuthService {
         return this.apiService.login(data).pipe(
             switchMap(() => this.updateCurrentUser()),
             map(() => true),
-            catchError(() => of(false)),
         );
     }
 
@@ -59,7 +61,6 @@ export class AuthService {
         return this.apiService.logout().pipe(
             tap(() => this.currentUser.set(null)),
             map(() => true),
-            catchError(() => of(false)),
         );
     }
 }

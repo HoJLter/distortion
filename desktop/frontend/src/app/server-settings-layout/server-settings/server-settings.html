@@ -1,3 +1,32 @@
 <h2>Server</h2>
 <h4>Rename the server</h4>
 <button (click)="(this.dialog.open(RenameServerModal))">Rename server</button>
+
+<h4>Voice connections</h4>
+@if (state() === 'loading') {
+    <p>Loading STUN settings…</p>
+} @else if (state() === 'failed') {
+    <p role="alert">Could not load STUN settings.</p>
+    <button (click)="load()">Retry</button>
+} @else {
+    <label class="toggle">
+        <input type="checkbox" [(ngModel)]="enabled" (ngModelChange)="state.set('ready')"
+               [disabled]="state() === 'saving'" />
+        Use STUN servers
+    </label>
+    <p>Applies to all users the next time they join a voice channel.</p>
+    @if (enabled) {
+        <label for="stun-urls">STUN URLs (one per line)</label>
+        <textarea id="stun-urls" rows="4" placeholder="stun:example.com:3478"
+                  [(ngModel)]="addresses" (ngModelChange)="state.set('ready')"
+                  [disabled]="state() === 'saving'" spellcheck="false"></textarea>
+    }
+    <button (click)="saveStun()" [disabled]="state() === 'saving' || (enabled && !addresses.trim())">
+        {{ state() === 'saving' ? 'Saving…' : 'Save STUN settings' }}
+    </button>
+    @if (state() === 'saved') {
+        <p role="status">STUN settings saved.</p>
+    } @else if (state() === 'error') {
+        <p role="alert">Could not save settings. Check the STUN URLs and try again.</p>
+    }
+}

@@ -9,8 +9,11 @@
                     {{user.username}}
                 </div>
                 <div class="controls">
-                    <button (click)="banUserReq(user.uid)">Ban</button>
-                    <button (click)="pardonUserReq(user.uid)">Pardon</button>
+                    @if (user.isBanned) {
+                        <button (click)="pardonUserReq(user.uid)">Unban</button>
+                    } @else {
+                        <button class="ban" (click)="banUserReq(user.uid)">Ban</button>
+                    }
                 </div>
             </div>
             <div class="line"></div>

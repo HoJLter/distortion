@@ -1,3 +1,4 @@
+import { serverAddress } from './server-address';
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -21,7 +22,13 @@ export class JoinServerForm {
 
     async onSubmit() {
         const domain = this.form.controls.domain;
-        const server = { domain: domain.value.trim().toLowerCase(), port: 443 };
+        const address = serverAddress(domain.value);
+        if (!address) {
+            domain.setErrors({ address: true });
+            domain.markAsTouched();
+            return;
+        }
+        const server = { domain: address, port: 443 };
 
         if (!await this.serversManager.addServer(server)) {
             domain.setErrors({ duplicate: true });
@@ -30,6 +37,6 @@ export class JoinServerForm {
 
         this.authService.currentUser.set(null);
         this.serversManager.selectServer(server);
-        await this.router.navigate(['/auth/login'], { replaceUrl: true });
+        await this.router.navigate(['/connecting'], { replaceUrl: true });
     }
 }

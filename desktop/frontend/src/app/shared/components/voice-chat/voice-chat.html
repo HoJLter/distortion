@@ -1,9 +1,9 @@
 @if (chatManager.selectedVoiceChannel() != undefined) {
-    <div class="container" (click)="leave()">
+    <div class="container">
         <span>{{getState()}}</span>
         <span>
             Current voice chat: {{chatManager.selectedVoiceChannel()!.name}}
         </span>
-        <span class="leave-call">📞</span>
+        <button type="button" class="leave-call" aria-label="Leave voice channel" title="Leave voice channel" (click)="leave()">📞</button>
     </div>
 }

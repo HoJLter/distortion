@@ -16,4 +16,11 @@ import { ServerSettingsService } from '../../shared/services/data-owners/server-
 })
 export class ServerOverview {
     serverSettingsService = inject(ServerSettingsService);
+
+    constructor() {
+        this.serverSettingsService.getSettings().subscribe({
+            next: data => this.serverSettingsService.serverName.set(data.server_name),
+            error: error => console.error('Could not load server settings', error),
+        });
+    }
 }

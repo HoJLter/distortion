@@ -1,4 +1,4 @@
-import {ConfigModel, ServerModel} from '../app/shared/data/models/desktop-app.models';
+import type { ConfigModel, ServerModel } from '../app/shared/data/models/desktop-app.models';
 
 let config: ConfigModel = {
     theme: 'dark',
@@ -29,6 +29,10 @@ export const mockElectronAPI = {
 
     async removeServer(server: ServerModel) {
         config.servers = config.servers.filter(s => s.domain !== server.domain || s.port !== server.port);
+    },
+
+    async createServer(): Promise<void> {
+        console.info('Electron preview: skipping server deployment');
     },
 
     async hideWin(): Promise<void> {

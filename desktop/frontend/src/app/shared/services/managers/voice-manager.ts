@@ -1,10 +1,15 @@
 import {inject, Service, signal, WritableSignal } from '@angular/core';
 import {WebrtcSignalingService} from '../transport/webrtc-signaling-service';
 import {WSMessage} from '../../data/dto-models/websocket.models';
-import {Subscription} from 'rxjs';
+import {ServerSettingsService} from '../data-owners/server-settings-service';
+import {ServersManager} from './servers-manager';
+import {firstValueFrom, Subscription} from 'rxjs';
 
 @Service()
 export class VoiceManager {
+    private settings = inject(ServerSettingsService);
+    private origin = inject(ServersManager).httpOrigin;
+    private attempt = 0;
     private conn: RTCPeerConnection | null = null;
     private signaling = inject(WebrtcSignalingService);
     private microphone: MediaStream | null = null;
@@ -13,34 +18,38 @@ export class VoiceManager {
 
     async connect(channelUID: string) {
         this.connectionStatus.set("connecting");
-        const conn = new RTCPeerConnection({
-            iceServers: [
-                { urls: "stun:stun.cloudflare.com:3478" },
-                { urls: "stun:stun.l.google.com:19302" }
-            ]
-        });
-        this.conn = conn;
-
-        conn.ontrack = (event) => {
-            console.log('Received remote track:', event.track);
-
-            const audio = new Audio();
-
-            audio.srcObject = new MediaStream([event.track]);
-            audio.autoplay = true;
-
-            audio.play().catch(console.error);
-        };
-
-        conn.oniceconnectionstatechange = () => {
-            console.log('Client ICE state:', conn.iceConnectionState);
-        };
-
-        conn.onconnectionstatechange = () => {
-            console.log('Client WebRTC state:', conn.connectionState);
-            this.connectionStatus.set(conn.connectionState);
-        };
+        const attempt = ++this.attempt;
+        const origin = this.origin();
         try {
+            const settings = await firstValueFrom(this.settings.getSettings());
+            if (attempt !== this.attempt || origin !== this.origin()) return;
+
+            const urls = settings.stun_urls;
+            const iceServers: RTCIceServer[] = settings.stun_enabled && urls?.length
+                ? [{ urls }]
+                : [];
+            const conn = new RTCPeerConnection({ iceServers });
+            this.conn = conn;
+
+            conn.ontrack = (event) => {
+                console.log('Received remote track:', event.track);
+
+                const audio = new Audio();
+
+                audio.srcObject = new MediaStream([event.track]);
+                audio.autoplay = true;
+
+                audio.play().catch(console.error);
+            };
+
+            conn.oniceconnectionstatechange = () => {
+                console.log('Client ICE state:', conn.iceConnectionState);
+            };
+
+            conn.onconnectionstatechange = () => {
+                console.log('Client WebRTC state:', conn.connectionState);
+                this.connectionStatus.set(conn.connectionState);
+            };
             await this.signaling.connect();
             console.log('Signaling OK');
 
@@ -120,13 +129,16 @@ export class VoiceManager {
                 },
             });
         } catch (error) {
+            if (attempt !== this.attempt) return;
             console.error('Voice connection failed:', error);
             this.disconnect();
+            this.connectionStatus.set("failed");
         }
         return this.connectionStatus();
     }
 
     disconnect() {
+        this.attempt++;
         this.signalingSubscription?.unsubscribe();
         this.signalingSubscription = null;
 
