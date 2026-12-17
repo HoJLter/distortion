@@ -14,7 +14,7 @@ Ordox — мессенджер с открытым исходным кодом, 
 
 Доступен через браузер и десктопное приложение.
 
-[Как устроен Ordox](docs/README.md) · [Сервисы Docker](docs/docker.md) · [Карта папок](docs/folders.md)
+[Архитектура Ordox](docs/README.md) · [Сервисы Docker](docs/docker.md) · [Структура репозитория](docs/folders.md)
 
 ## Возможности
 
