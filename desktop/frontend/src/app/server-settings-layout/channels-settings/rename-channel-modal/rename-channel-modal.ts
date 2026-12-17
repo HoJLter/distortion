@@ -19,6 +19,13 @@ export class RenameChannelModal {
     channelUID: string = inject<string>(DIALOG_DATA);
 
     onSubmit() {
+        const name = this.form.controls['channel_name'];
+        name.setValue(name.value.trim());
+        if (this.form.invalid) {
+            this.form.markAllAsTouched();
+            return;
+        }
+
         this.channelsService
             .renameChannel(this.channelUID, this.form.controls['channel_name'].value)
             .subscribe(() => {

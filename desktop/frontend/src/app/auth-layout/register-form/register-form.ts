@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RegisterRequest } from '../../shared/data/dto-models/auth.models';
 import { AuthService } from '../../shared/services/auth/auth.service';
@@ -24,7 +24,10 @@ export class RegisterForm {
             ? null : { passwordMismatch: true },
     });
 
+    readonly errorMessage = signal('');
+
     onSubmit() {
+        this.errorMessage.set('');
         const raw = this.form.getRawValue();
         if (this.form.invalid) {
             this.form.markAllAsTouched();
@@ -37,14 +40,14 @@ export class RegisterForm {
         };
 
         this.authService.register(data).subscribe({
-            next: (res) => {
-                if (res) {
-                    this.router.navigate(['/server'])
-                }
-                else {
-                    alert("error while registering user");
+            next: () => this.router.navigate(['/server']),
+            error: (err) => {
+                if (err.status === 0) {
+                    this.errorMessage.set('Unable to connect to the server.');
+                } else {
+                    this.errorMessage.set('Unable to register. Please try again.');
                 }
             },
-        })
+        });
     }
 }

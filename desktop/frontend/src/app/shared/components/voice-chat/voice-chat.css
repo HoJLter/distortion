@@ -10,7 +10,6 @@
     font-size: 0.875rem;
     font-weight: 700;
     overflow-wrap: anywhere;
-    cursor: pointer;
 }
 span:nth-child(2) {
     grid-row: 2;
@@ -20,11 +19,11 @@ span:nth-child(2) {
 .leave-call {
     grid-area: 1/2/3/3;
     text-align: center;
-    line-height: 44px;
+    padding: 0;
     border-radius: 50%;
     background: var(--danger);
     transition: var(--feedback);
 }
-.container:hover .leave-call {
+.leave-call:hover {
     background: #ff62734a;
 }

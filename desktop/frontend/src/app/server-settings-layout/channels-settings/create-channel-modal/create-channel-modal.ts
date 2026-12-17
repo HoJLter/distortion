@@ -19,6 +19,13 @@ export class CreateChannelModal {
     dialogRef = inject(DialogRef);
 
     onSubmit() {
+        const name = this.form.controls['channel_name'];
+        name.setValue(name.value.trim());
+        if (this.form.invalid) {
+            this.form.markAllAsTouched();
+            return;
+        }
+
         let request: CreateChannelRequest = {
             channel_name: this.form.controls['channel_name'].value,
             type: this.form.controls['channel_type'].value,

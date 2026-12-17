@@ -6,6 +6,9 @@
         {{username()}}
     </div>
     <div class="bottom">
+        @if (logoutFailed()) {
+            <div class="form-error" role="alert">Failed to log out. Please try again.</div>
+        }
         <button class="logout" (click)="logout()">Logout</button>
     </div>
 </div>

@@ -1,4 +1,6 @@
 <div class="server-icon"
+     [class.active]="serversManager.currentServer()?.domain === server.domain && serversManager.currentServer()?.port === server.port"
+     [title]="server.domain"
      [style.--color]="color"
      [style.--color-hover]="color_hover"
      [cdkContextMenuTriggerFor]="contextMenu"
