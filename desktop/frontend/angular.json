@@ -21,7 +21,8 @@
                         "assets": [
                             {
                                 "glob": "**/*",
-                                "input": "public"
+                                "input": "public",
+                                "ignore": ["mockServiceWorker.js"]
                             }
                         ],
                         "styles": ["src/material-theme.scss", "src/styles.css"]
@@ -41,6 +42,13 @@
                                 }
                             ],
                             "outputHashing": "all"
+                        },
+                        "mock": {
+                            "browser": "src/main.mock.ts",
+                            "assets": [{ "glob": "**/*", "input": "public" }]
+                        },
+                        "electron-mock": {
+                            "browser": "src/main.electron-mock.ts"
                         },
                         "electron-preview": {
                             "browser": "src/main.electron-preview.ts",
@@ -65,8 +73,19 @@
                         "production": {
                             "buildTarget": "ordox:build:production"
                         },
+                        "mock": {
+                            "buildTarget": "ordox:build:development,mock",
+                            "prebundle": false,
+                            "port": 4202
+                        },
+                        "electron-mock": {
+                            "buildTarget": "ordox:build:development,mock,electron-mock",
+                            "prebundle": false,
+                            "port": 4203
+                        },
                         "electron-preview": {
                             "buildTarget": "ordox:build:electron-preview",
+                            "prebundle": false,
                             "port": 4201
                         },
                         "development": {
