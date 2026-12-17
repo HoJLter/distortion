@@ -17,27 +17,72 @@
 
 Общие компоненты, модели и сервисы находятся в [shared](../desktop/frontend/src/app/shared). В `shared/data/dto-models` описаны форматы сетевого обмена, в `shared/data/models` — модели интерфейса. [Преобразования](../desktop/frontend/src/app/shared/data/mappers.ts) изолируют компоненты от имён полей API. Например, идентификатор канала `channel_uid` доступен в интерфейсе как `uid`.
 
+## Где находятся сервисы
+
+Общий каталог — [desktop/frontend/src/app/shared/services](../desktop/frontend/src/app/shared/services). Внутри него четыре папки. Названия папок ведут в соответствующие каталоги, а имена сервисов — в исходные файлы.
+
+### [shared/services/data-owners/](../desktop/frontend/src/app/shared/services/data-owners) — Общее состояние
+
+Эти сервисы хранят данные, которые читают несколько экранов. Например, список каналов на основном экране и в настройках поступает из одного источника.
+
+- [ChannelsService](../desktop/frontend/src/app/shared/services/data-owners/channels-service.ts) — список текстовых и голосовых каналов.
+- [UsersService](../desktop/frontend/src/app/shared/services/data-owners/users-service.ts) — список пользователей и статусы блокировки.
+- [ServerSettingsService](../desktop/frontend/src/app/shared/services/data-owners/server-settings-service.ts) — отображаемое имя сервера.
+- [PlatformService](../desktop/frontend/src/app/shared/services/data-owners/platform-service.ts) — среда запуска клиента (браузер или Electron).
+
+### [shared/services/managers/](../desktop/frontend/src/app/shared/services/managers) — Управление действиями клиента
+
+Здесь собраны операции, которые требуют согласованной работы нескольких компонентов. Например, при смене канала нужно отменить загрузку старой истории и переключить подписку на сообщения.
+
+- [ServersManager](../desktop/frontend/src/app/shared/services/managers/servers-manager.ts) — выбор сервера, локальный список адресов и базовые URL для HTTP и WebSocket.
+- [ChatManager](../desktop/frontend/src/app/shared/services/managers/chat-manager.ts) — выбор каналов, загрузка истории и обработка новых сообщений.
+- [VoiceManager](../desktop/frontend/src/app/shared/services/managers/voice-manager.ts) — микрофон, подключение WebRTC и воспроизведение звука.
+- [AppManager](../desktop/frontend/src/app/shared/services/managers/app-manager.ts) — управление окном Electron.
+
+### [shared/services/transport/](../desktop/frontend/src/app/shared/services/transport) — Сетевой обмен
+
+Сервисы этой папки формируют запросы и передают события между клиентом и сервером. Для переписки и согласования голосовой связи используются отдельные WebSocket-соединения.
+
+- [ApiService](../desktop/frontend/src/app/shared/services/transport/api.service.ts) — HTTP-запросы к API сервера.
+- [WebsocketService](../desktop/frontend/src/app/shared/services/transport/websocket-service.ts) — отправка и получение сообщений текстового канала.
+- [WebrtcSignalingService](../desktop/frontend/src/app/shared/services/transport/webrtc-signaling-service.ts) — обмен параметрами голосового соединения.
+
+### [shared/services/auth/](../desktop/frontend/src/app/shared/services/auth) — Аутентификация и доступ
+
+В одной папке находятся сервис текущей сессии и функции, которые Angular Router вызывает перед переходом на защищённый экран.
+
+- [AuthService](../desktop/frontend/src/app/shared/services/auth/auth.service.ts) — вход, регистрация, восстановление сессии и профиль текущего пользователя.
+- [auth.guard.ts](../desktop/frontend/src/app/shared/services/auth/auth.guard.ts) — проверка выбранного сервера, авторизации и роли администратора.
+
 ## Как связаны сервисы
 
-Сервисы разделены по ответственности. **Data owners** хранят состояние, общее для нескольких экранов. **Managers** координируют действия, которые затрагивают несколько сервисов. **Transport** отвечает за сетевой обмен. Аутентификация и проверка доступа выделены в **auth**.
+При выборе текстового канала [ServerLayout](../desktop/frontend/src/app/server-layout/server-layout.ts) читает список из `ChannelsService` и передаёт выбранный канал в `ChatManager`. Менеджер запрашивает историю через `ApiService` и подписывается на новые сообщения через `WebsocketService`. При отправке сообщения он получает сведения об авторе из `AuthService`.
 
-На схеме показаны зависимости при работе с каналами. Стрелка направлена от потребителя к сервису, который он использует.
+На схеме показаны основные зависимости текстового чата. Рамки соответствуют папкам внутри `shared/services/`. Стрелка ведёт к сервису, который использует компонент или другой сервис.
 
 ```mermaid
 flowchart TD
-    layout["ServerLayout"] --> channels["ChannelsService"]
-    layout --> chat["ChatManager"]
-    channels --> http["ApiService"]
+    layout["ServerLayout"]
+    subgraph owners["data-owners/"]
+        channels["ChannelsService"]
+    end
+    subgraph managers["managers/"]
+        chat["ChatManager"]
+    end
+    subgraph auth["auth/"]
+        session["AuthService"]
+    end
+    subgraph transport["transport/"]
+        http["ApiService"]
+        ws["WebsocketService"]
+    end
+    layout --> channels
+    layout --> chat
+    channels --> http
+    chat --> session
+    session --> http
     chat --> http
-    chat --> ws["WebsocketService"]
-    chat --> auth["AuthService"]
-    auth --> http
-    chat --> voice["VoiceManager"]
-    voice --> signaling["WebrtcSignalingService"]
-    http --> servers["ServersManager"]
-    ws --> servers
-    signaling --> servers
-    servers --> platform["PlatformService"]
+    chat --> ws
 ```
 
 Сигналы Angular содержат текущее значение, которое читают компоненты. Потоки RxJS используются для HTTP-запросов и событий WebSocket. Например, экран подписывается на загрузку каналов, а после завершения запроса и боковая панель, и настройки читают список из сигнала `ChannelsService.channels`.
