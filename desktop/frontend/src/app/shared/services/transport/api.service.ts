@@ -21,7 +21,7 @@ export class ApiService {
     private httpClient = inject(HttpClient);
     private serverIP = inject(ServersManager).httpOrigin;
 
-    renameServer(data: UpdateServerSettingsRequest): Observable<void> {
+    updateServerSettings(data: UpdateServerSettingsRequest): Observable<void> {
         return this.httpClient.patch<void>(`${this.serverIP()}/api/settings`, data);
     }
 
