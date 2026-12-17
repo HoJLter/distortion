@@ -23,9 +23,6 @@ jobs:
             arch: x64
             primary: linux-x64.AppImage
             secondary: linux-x64.deb
-          - os: macos-latest
-            arch: arm64
-            primary: macos-arm64.dmg
 
     runs-on: ${{ matrix.os }}
 
@@ -65,10 +62,6 @@ jobs:
               ;;
             Linux)
               npm pkg set 'build.linux.artifactName=ordox-${version}-linux-${{ matrix.arch }}.${ext}'
-              ;;
-            macOS)
-              npm pkg set --json 'build.mac.target=["dmg"]'
-              npm pkg set 'build.mac.artifactName=ordox-${version}-${{ matrix.primary }}'
               ;;
           esac
 
