@@ -1,1 +1,38 @@
 @import '../section.css';
+
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.toggle input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+}
+
+p {
+    color: var(--muted);
+    margin: 8px 0 16px;
+}
+
+textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    resize: vertical;
+    margin: 8px 0 16px;
+    padding: 12px 16px;
+    border: var(--line);
+    border-radius: 16px;
+    background: var(--layer);
+    color: inherit;
+    font: inherit;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: default;
+}
